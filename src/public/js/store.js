@@ -21,6 +21,7 @@
     searchInput: document.getElementById('search-input'),
     searchClear: document.getElementById('search-clear'),
     categoryFilters: document.getElementById('category-filters'),
+    catalogSort: document.getElementById('catalog-sort'),
     cartToggleBtn: document.getElementById('cart-toggle-btn'),
     cartCounter: document.getElementById('cart-counter'),
     cartDrawerOverlay: document.getElementById('cart-drawer-overlay'),
@@ -258,12 +259,13 @@
   function renderizarCatalogo() {
     if (!elements.productsGrid) return;
 
-    const filtroTexto = state.filtroBusqueda.trim().toLowerCase();
+    const normalizar = (texto) => texto.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+    const filtroTexto = normalizar(state.filtroBusqueda.trim());
     const categoria = state.categoriaActual;
 
     const productosFiltrados = state.productos.filter(function (prod) {
       const cumpleCategoria = categoria === 'todas' || prod.categoria.toLowerCase() === categoria;
-      const textoCompleto = (prod.nombre + ' ' + (prod.descripcion || '')).toLowerCase();
+      const textoCompleto = normalizar([prod.nombre, prod.descripcion, prod.categoria].join(' '));
       const cumpleTexto = !filtroTexto || textoCompleto.includes(filtroTexto);
       return cumpleCategoria && cumpleTexto;
     });
@@ -290,6 +292,7 @@
         resetBtn.addEventListener('click', function () {
           state.filtroBusqueda = '';
           state.categoriaActual = 'todas';
+          elements.catalogSort.value = 'coleccion';
           if (elements.searchInput) elements.searchInput.value = '';
           if (elements.searchClear) elements.searchClear.classList.remove('active');
           actualizarBotonesCategorias();
@@ -299,6 +302,12 @@
       return;
     }
 
+    const orden = elements.catalogSort.value;
+    if (orden !== 'coleccion') {
+      const direccion = orden === 'precio-asc' ? 1 : -1;
+      productosFiltrados.sort((a, b) => direccion * (a.precio - b.precio));
+    }
+
     let html = '';
     productosFiltrados.forEach(function (prod) {
       const svgIlustracion = window.LudierSVGs
@@ -306,7 +315,7 @@
         : '';
 
       html += [
-        '<article class="product-card" data-id="' + prod.id + '">',
+        '<article class="product-card" data-category="' + normalizar(prod.categoria) + '" data-id="' + prod.id + '">',
         '  <div class="product-visual-wrap" data-action="view-detail" data-id="' + prod.id + '" title="Ver detalle de ' + prod.nombre + '">',
         '    <span class="card-category-badge">' + prod.categoria + '</span>',
         '    ' + svgIlustracion,
@@ -334,11 +343,9 @@
     if (!elements.categoryFilters) return;
     const botones = elements.categoryFilters.querySelectorAll('.filter-btn');
     botones.forEach(function (btn) {
-      if (btn.getAttribute('data-category') === state.categoriaActual) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
+      const activo = btn.dataset.category === state.categoriaActual;
+      btn.classList.toggle('active', activo);
+      btn.setAttribute('aria-pressed', String(activo));
     });
   }
 
@@ -577,6 +584,8 @@
 
   // Inicialización de escuchadores de eventos
   function inicializarEventos() {
+    elements.catalogSort.addEventListener('change', renderizarCatalogo);
+
     // Filtro por buscador
     if (elements.searchInput) {
       elements.searchInput.addEventListener('input', function (e) {

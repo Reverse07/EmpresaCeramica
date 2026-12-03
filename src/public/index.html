@@ -48,63 +48,23 @@
     <section class="hero-section" aria-labelledby="hero-title">
       <div class="hero-container">
         <div class="hero-content">
-          <span class="hero-pill">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
-            Taller Artesanal en Barranco
-          </span>
+          <span class="hero-eyebrow">Taller artesanal &middot; Barranco, Lima</span>
           <h1 id="hero-title" class="hero-title">
-            Cerámica contemporánea nacida del <em>barro y el fuego</em>
+            Cer&aacute;mica hecha<br> <em>de barro y fuego</em>
           </h1>
           <p class="hero-description">
-            Diseñamos y horneamos piezas utilitarias y decorativas únicas. Cada pieza es modelada a torno o a mano en pastas de gres y terracotas peruanas de alta temperatura.
+            Vajilla y objetos decorativos de gres y terracota peruana, modelados a torno y a mano en nuestro taller.
           </p>
           <div class="hero-actions">
             <a href="#catalogo" class="btn btn-primary">Explorar Catálogo</a>
             <a href="#taller" class="btn btn-secondary">Conocer el Taller</a>
           </div>
-          <div class="hero-badges">
-            <div class="hero-badge-item">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              100% Hecho a mano
-            </div>
-            <div class="hero-badge-item">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              Gres de alta temperatura (1240 °C)
-            </div>
-            <div class="hero-badge-item">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              Esmaltes no tóxicos libres de plomo
-            </div>
-          </div>
         </div>
 
-        <div class="hero-visual" aria-hidden="true">
-          <div class="hero-card-art">
-            <span class="hero-card-tag">Pieza Icónica</span>
-            <svg class="ludier-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <radialGradient id="h-sombra" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#2a2521" stop-opacity="0.25"/>
-                  <stop offset="100%" stop-color="#2a2521" stop-opacity="0"/>
-                </radialGradient>
-                <linearGradient id="h-arcilla" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#9e5638"/>
-                  <stop offset="50%" stop-color="#b86644"/>
-                  <stop offset="100%" stop-color="#8a472c"/>
-                </linearGradient>
-              </defs>
-              <ellipse cx="120" cy="205" rx="72" ry="14" fill="url(#h-sombra)" />
-              <path d="M 148 95 C 190 95, 190 160, 148 160" fill="none" stroke="#c46d4e" stroke-width="14" stroke-linecap="round" />
-              <rect x="74" y="165" width="80" height="20" rx="6" fill="url(#h-arcilla)" />
-              <path d="M 68 85 L 75 172 Q 76 178 84 178 L 144 178 Q 152 178 153 172 L 160 85 Z" fill="#c46d4e" />
-              <path d="M 68 115 Q 85 130 102 115 T 136 120 T 160 110 L 160 85 L 68 85 Z" fill="#ffffff" fill-opacity="0.22" />
-              <ellipse cx="114" cy="85" rx="46" ry="10" fill="#c46d4e" stroke="#f0ebe1" stroke-width="2" />
-              <ellipse cx="114" cy="85" rx="40" ry="7" fill="#43281c" fill-opacity="0.85" />
-            </svg>
-            <h3 class="hero-card-caption">Taza Artesanal Ludier</h3>
-            <div class="hero-card-price">S/ 18.50</div>
-          </div>
-        </div>
+        <figure class="hero-visual">
+          <img src="images/coleccion-ludier.webp" alt="Jarr&oacute;n de terracota, taza de gres y cuenco verde oliva" width="1024" height="1024" fetchpriority="high">
+          <figcaption>Cer&aacute;mica de taller <span>Gres y terracota</span></figcaption>
+        </figure>
       </div>
     </section>
 
@@ -133,15 +93,22 @@
 
           <!-- Filtro por categorías -->
           <div class="filter-categories" id="category-filters" role="tablist" aria-label="Filtro de categorías">
-            <button class="filter-btn active" data-category="todas" role="tab" aria-selected="true">Todas las piezas</button>
-            <button class="filter-btn" data-category="vajilla" role="tab" aria-selected="false">Vajilla</button>
-            <button class="filter-btn" data-category="decoración" role="tab" aria-selected="false">Decoración</button>
+            <button class="filter-btn active" data-category="todas" aria-pressed="true">Todas las piezas</button>
+            <button class="filter-btn" data-category="vajilla" aria-pressed="false">Vajilla</button>
+            <button class="filter-btn" data-category="decoración" aria-pressed="false">Decoración</button>
           </div>
         </div>
 
         <div class="catalog-status-bar">
-          <span id="catalog-count">Cargando catálogo del taller...</span>
-          <span>Envíos a domicilio en Lima y Provincias</span>
+          <span id="catalog-count" role="status">Cargando cat&aacute;logo del taller...</span>
+          <label class="catalog-sort" for="catalog-sort">
+            Ordenar
+            <select id="catalog-sort">
+              <option value="coleccion">Colecci&oacute;n</option>
+              <option value="precio-asc">Menor precio</option>
+              <option value="precio-desc">Mayor precio</option>
+            </select>
+          </label>
         </div>
       </div>
 
