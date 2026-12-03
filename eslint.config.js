@@ -38,4 +38,19 @@ module.exports = [
       'prefer-arrow-callback': 'off',
     },
   },
+  {
+    files: ['src/public/**/*.js'],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: 'script',
+      globals: { ...globals.browser },
+    },
+    rules: {
+      'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
+      eqeqeq: 'error',
+      curly: 'off',
+      'prefer-arrow-callback': 'off',
+      'object-shorthand': 'off',
+    },
+  },
 ];

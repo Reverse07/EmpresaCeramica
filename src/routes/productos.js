@@ -1,32 +1,29 @@
 'use strict';
 
 const { Router } = require('express');
-const { productos } = require('../data/productos');
+const { conErrores } = require('../middleware/conErrores');
 
-const router = Router();
+function crearRouterProductos(almacen) {
+  const router = Router();
 
-/**
- * GET /api/productos
- * Devuelve el catálogo completo o filtrado por ?categoria=
- */
-router.get('/', (req, res) => {
-  const { categoria } = req.query;
-  const lista = categoria
-    ? productos.filter((p) => p.categoria === categoria)
-    : productos;
-  res.json(lista);
-});
+  router.get('/', conErrores(async (req, res) => {
+    const { categoria } = req.query;
+    res.json(typeof categoria === 'string' || !categoria ? await almacen.listarProductos(categoria) : []);
+  }));
 
-/**
- * GET /api/productos/:id
- * Devuelve un producto por su ID numérico.
- */
-router.get('/:id', (req, res) => {
-  const producto = productos.find((p) => p.id === Number(req.params.id));
-  if (!producto) {
-    return res.status(404).json({ error: 'Producto no encontrado' });
-  }
-  return res.json(producto);
-});
+  router.get('/:id', conErrores(async (req, res) => {
+    const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'El id debe ser un número entero positivo' });
+    }
+    const producto = await almacen.obtenerProducto(id);
+    if (!producto) {
+      return res.status(404).json({ error: 'Producto no encontrado' });
+    }
+    return res.json(producto);
+  }));
 
-module.exports = router;
+  return router;
+}
+
+module.exports = { crearRouterProductos };

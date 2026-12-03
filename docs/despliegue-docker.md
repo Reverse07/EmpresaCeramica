@@ -1,127 +1,73 @@
-# Guía de Despliegue y Arquitectura de Contenedores
+# Guía de despliegue de EmpresaCeramica
 
-**Responsable:** Alexander Ribau ([@RibauAlexander](https://github.com/RibauAlexander))  
-**Rol:** Integrante 3 — Docker, Contenedores y Despliegue  
-**Proyecto:** EmpresaCeramica  
+La configuración de contenedores y el esquema inicial de PostgreSQL incorporan el trabajo de [@RibauAlexander](https://github.com/RibauAlexander).
 
----
+## Docker y Docker Compose en Windows
 
-## 1. Arquitectura de Contenedores
+Inicia Docker Desktop con contenedores Linux. Desde PowerShell, en la raíz:
 
-El entorno de ejecución contenerizado se compone de dos servicios interconectados a través de una red virtual administrada por **Docker Compose**:
-
-```
-+--------------------------------------------------------------+
-|                    Red: empresa-ceramica                     |
-|                                                              |
-|   +-----------------------+      +-----------------------+   |
-|   |   ceramica-app        |      |   ceramica-db         |   |
-|   |   (Node.js 20 Alpine) | ---> |   (PostgreSQL 16)     |   |
-|   |   Puerto expuesto:    |      |   Puerto interno:     |   |
-|   |   ${APP_PORT:-3000}   |      |   5432                |   |
-|   +-----------------------+      +-----------------------+   |
-|              |                               |               |
-+--------------|-------------------------------|---------------+
-               |                               |
-       Host (localhost:3000)        Volumen: db_data
+```powershell
+docker version
+docker compose version
+$env:APP_PORT = '3300'
+$env:ADMIN_TOKEN = [guid]::NewGuid().ToString('N')
+docker compose -p ludier-entrega config --quiet
+docker compose -p ludier-entrega up --build --detach --wait --wait-timeout 120
+docker compose -p ludier-entrega ps
+curl.exe -fsS http://127.0.0.1:3300/health
+curl.exe -fsS http://127.0.0.1:3300/api/productos
+docker compose -p ludier-entrega exec -T db psql -U ceramica -d ceramica -c 'SELECT count(*) FROM productos'
+Start-Process http://127.0.0.1:3300/
 ```
 
-### 1.1 Servicio `app` (Aplicación Express)
-- **Imagen base:** `node:20-alpine`.
-- **Estrategia multi-etapa (*multi-stage build*):**
-  - **Etapa `deps`:** Descarga e instala únicamente las dependencias de producción (`npm ci --omit=dev`).
-  - **Etapa de ejecución:** Copia las dependencias optimizadas y el código fuente. Se descartan herramientas de compilación y dependencias de testing/linting para minimizar el peso total de la imagen (<150 MB).
-- **Seguridad:** La aplicación se ejecuta bajo el usuario sin privilegios `USER node` para evitar riesgos de elevación de privilegios dentro del contenedor.
-- **Healthcheck:** Monitoreo periódico cada 30 segundos validando el endpoint `/health`.
+El Dockerfile instala dependencias de producción con `npm ci --omit=dev`, ejecuta `node src/server.js` como usuario `node` y consulta `/health`. Compose publica el puerto elegido solo en IPv4 local. Configura `ADMIN_TOKEN` en la sesión o en un `.env` local usando `.env.example` como referencia. Para verlo durante el ensayo, ejecuta `$env:ADMIN_TOKEN` en privado. El navegador permite ingresar el mismo valor en `/admin`.
 
-### 1.2 Servicio `db` (Base de Datos PostgreSQL)
-- **Imagen base:** `postgres:16-alpine`.
-- **Persistencia:** Volumen nombrado `db_data` montado en `/var/lib/postgresql/data`.
-- **Inicialización automática:** Scripts SQL ubicados en `./docker/init-db` montados en `/docker-entrypoint-initdb.d:ro` para poblar el esquema y catálogo al crearse el contenedor.
-- **Sincronización:** El servicio `app` utiliza `depends_on: db: condition: service_healthy` garantizando que PostgreSQL acepte conexiones antes de levantar Express.
+PostgreSQL 16 guarda los datos en el volumen `db_data`. La aplicación amplía el esquema existente y completa las 12 piezas iniciales durante el primer arranque. Conserva los productos existentes al migrar y los cambios posteriores al reiniciar. La verificación de salud incluye PostgreSQL cuando está configurado. Si personalizaste el usuario o la base, adapta `-U` y `-d` al consultar.
 
----
-
-## 2. Requisitos Previos
-
-- **Docker Desktop** (en Windows/macOS) o **Docker Engine + Docker Compose v2** (en Linux).
-- Opcional: **Node.js 20+** si se desea usar los scripts auxiliares de `npm`.
-
----
-
-## 3. Instrucciones de Despliegue
-
-### 3.1 Configuración de Variables de Entorno
-Copia la plantilla de variables de entorno antes del primer arranque:
-```bash
-cp .env.example .env
+```powershell
+docker compose -p ludier-entrega logs --tail 30 app db
+docker compose -p ludier-entrega down
 ```
 
-Puedes personalizar las credenciales si lo requieres:
-```env
-APP_PORT=3000
-POSTGRES_USER=ceramica
-POSTGRES_PASSWORD=tu_clave_segura
-POSTGRES_DB=ceramica
+El archivo `docker-compose.dev.yml` es opcional. Aplícalo con `docker compose -f docker-compose.yml -f docker-compose.dev.yml up` si necesitas el depurador local. Para usar un PostgreSQL externo con Node, configura `DATABASE_URL` antes de ejecutar `npm.cmd start`.
+
+## Kubernetes de Docker Desktop
+
+En **Settings → Kubernetes**, selecciona **Enable Kubernetes → Kubeadm → Apply**, confirma la instalación si aparece y espera que el clúster esté listo. Usa el mismo Docker Desktop para construir y ejecutar. Kubeadm en Docker Desktop permite usar imágenes locales. `imagePullPolicy: Never` obliga a usar la etiqueta ya construida. Usa un clúster Kubeadm local para esta secuencia. [Documentación de Docker Desktop](https://docs.docker.com/desktop/use-desktop/kubernetes/)
+
+```powershell
+kubectl --context docker-desktop get nodes
+docker build --tag empresa-ceramica:1.0.0 .
+kubectl --context docker-desktop apply -f k8s/app.yaml
+kubectl --context docker-desktop rollout status deployment/empresa-ceramica --timeout=120s
+kubectl --context docker-desktop get deployments,pods,services,endpointslices
+kubectl --context docker-desktop port-forward service/empresa-ceramica 8080:80
 ```
 
-### 3.2 Despliegue con Comandos NPM
-Se han configurado accesos directos en el `package.json`:
+En otra terminal:
 
-```bash
-# 1. Construir o reconstruir las imágenes
-npm run docker:build
-
-# 2. Levantar la aplicación y base de datos en segundo plano
-npm run docker:up
-
-# 3. Seguir los logs en tiempo real
-npm run docker:logs
-
-# 4. Validar sintaxis del archivo compose
-npm run docker:check
-
-# 5. Detener y remover los contenedores
-npm run docker:down
+```powershell
+curl.exe -fsS http://127.0.0.1:8080/health
+curl.exe -fsS http://127.0.0.1:8080/api/productos
+Start-Process http://127.0.0.1:8080/
 ```
 
-### 3.3 Despliegue directo con Docker Compose
-```bash
-# Construir y levantar
-docker compose up --build -d
+Si PowerShell indica `Unable to listen on port 8080`, ese puerto local ya está ocupado. Si ya tienes un `port-forward` a `service/empresa-ceramica`, reutiliza la URL y comprueba `/health` y el catálogo con los comandos anteriores. Para iniciar una sesión nueva sin cerrar el proceso que ocupa el puerto, deja que Kubernetes elija un puerto local libre:
 
-# Verificar estado de los contenedores y healthcheck
-docker compose ps
-
-# Comprobar respuesta de la API
-curl http://localhost:3000/health
-curl http://localhost:3000/api/productos
-
-# Bajar servicios conservando los datos de la base de datos
-docker compose down
-
-# Bajar servicios eliminando volúmenes (reinicio limpio)
-docker compose down --volumes
+```powershell
+kubectl --context docker-desktop port-forward service/empresa-ceramica :80
 ```
 
----
+Usa el puerto que aparezca en la línea `Forwarding from 127.0.0.1:<puerto>` en lugar de `8080` en las URL de prueba.
 
-## 4. Pipeline de CI/CD (GitHub Actions)
+El manifiesto de demostración ejecuta Express en memoria. El Deployment mantiene una réplica y comprueba disponibilidad y salud con HTTP. El Service ClusterIP selecciona el Pod y lleva el tráfico del puerto 80 al 3000. Para actualizar tras reconstruir con la misma etiqueta, ejecuta `kubectl --context docker-desktop rollout restart deployment/empresa-ceramica` y espera el rollout. Para diagnosticar la imagen o el arranque, usa `kubectl --context docker-desktop describe pod -l app=empresa-ceramica` y `kubectl --context docker-desktop logs deployment/empresa-ceramica`.
 
-El archivo `.github/workflows/docker-integrante-3.yml` automatiza la verificación en cada PR y push hacia `main` y `develop`:
-1. Valida la sintaxis de `docker-compose.yml`.
-2. Compila la imagen con el Dockerfile multi-etapa.
-3. Levanta la aplicación completa esperando el estado `healthy`.
-4. Ejecuta pruebas de humo contra `/health` y `/api/productos`.
-5. Permite ejecución manual a través del trigger `workflow_dispatch`.
+Si la prueba requiere el panel en Kubernetes, crea de forma privada un Secret genérico local llamado `empresa-ceramica-admin` con la clave `ADMIN_TOKEN` y reinicia el Deployment. Para terminar la exposición local, presiona **Ctrl+C** en la terminal que ejecuta `port-forward`.
 
----
+## Render
 
-## 5. Solución de Problemas Frecuentes
-
-* **Conflicto de puerto 3000:**  
-  Si el puerto 3000 está en uso en el host, define `APP_PORT=3001` en tu archivo `.env`.
-* **Reiniciar base de datos desde cero:**  
-  Ejecutar `docker compose down -v` y luego `docker compose up --build -d` para volver a ejecutar el script `./docker/init-db/01-init.sql`.
-* **Revisar logs específicos de PostgreSQL:**  
-  Ejecutar `docker compose logs -f db`.
+1. Integra el PR revisado a `main` y comprueba que pasen los tres workflows para ese commit.
+2. En el servicio de Render, enlaza `main` y selecciona **Auto Deploy ? After CI Checks Pass**. El Blueprint declara esos mismos valores. Comprueba el estado y el commit en Deploys. [Referencia de Blueprints](https://render.com/docs/blueprint-spec#autodeploytrigger)
+3. Render construye con `./Dockerfile`. El comando de arranque del Dockerfile es `node src/server.js`. Express escucha en `0.0.0.0:10000` mediante `PORT`. Render sondea `/health`. La variable `PUBLIC_CATALOG_ONLY=true` habilita el catálogo y el carrito sin procesar pedidos ni ofrecer el panel administrativo. [Servicios Web de Render](https://render.com/docs/web-services)
+4. Si el equipo prefiere configurar el servicio manualmente, elige **New → Web Service**, runtime **Docker**, Dockerfile `./Dockerfile`, deja que se use su CMD y aplica el mismo puerto, variable de catálogo y ruta de salud.
+5. Cuando el servicio esté disponible, copia la URL HTTPS asignada por Render. Comprueba la portada, el filtro, el detalle y el carrito desde un navegador. Comprueba `/health` y `/api/productos` con `curl.exe -fsS`. Registra la URL y adjunta capturas del despliegue y de la tienda visible.

@@ -1,6 +1,6 @@
 # ---------- Argumentos de construcción ----------
 ARG NODE_VERSION=20-alpine
-ARG APP_VERSION=0.2.0
+ARG APP_VERSION=1.0.0
 
 # ---------- Etapa 1: dependencias de producción ----------
 FROM node:${NODE_VERSION} AS deps

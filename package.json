@@ -1,11 +1,11 @@
 {
   "name": "empresa-ceramica",
-  "version": "0.2.0",
-  "description": "Aplicación web para la gestión de una empresa de cerámica (Proyecto Final - Herramientas de Desarrollo, UTP)",
+  "version": "1.0.0",
+  "description": "Ludier - Aplicación web para la gestión de cerámica artesanal contemporánea (Lima, Perú)",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test",
+    "test": "node --test test/app.test.js test/productos.test.js test/categorias.test.js test/postgres.test.js",
     "lint": "eslint .",
     "docker:build": "docker compose build",
     "docker:up": "docker compose up -d",
@@ -18,7 +18,8 @@
   },
   "license": "MIT",
   "dependencies": {
-    "express": "^4.21.2"
+    "express": "^4.21.2",
+    "pg": "^8.23.1"
   },
   "devDependencies": {
     "@eslint/js": "^9.17.0",
