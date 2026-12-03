@@ -2,8 +2,7 @@
   'use strict';
 
   function escapeXml(str) {
-    if (!str) return '';
-    return String(str)
+    return String(str ?? '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
@@ -13,7 +12,8 @@
 
   function obtenerSvgCeramica(tipo, colorEsmalte, nombre) {
     const t = (tipo || 'taza').toLowerCase();
-    const esmalte = colorEsmalte || '#c4704f';
+    const colorHex = /^#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})$/i;
+    const esmalte = colorHex.test(colorEsmalte) ? colorEsmalte : '#c4704f';
     const titulo = escapeXml(nombre || 'Pieza cerámica artesanal Ludier');
 
     // Gradientes e iluminación artesanal
@@ -216,6 +216,7 @@
   }
 
   window.LudierSVGs = {
-    obtenerSvgCeramica: obtenerSvgCeramica,
+    obtenerSvgCeramica,
+    escapeXml,
   };
 })();

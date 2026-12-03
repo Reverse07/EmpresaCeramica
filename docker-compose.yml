@@ -4,14 +4,16 @@ services:
   app:
     build: .
     image: empresa-ceramica:latest
-    container_name: ceramica-app
     ports:
       - "127.0.0.1:${APP_PORT:-3000}:3000"
     environment:
       PORT: 3000
       ADMIN_TOKEN: ${ADMIN_TOKEN:-}
-      # Reservada para conectar la API a PostgreSQL en un avance posterior.
-      DATABASE_URL: postgres://${POSTGRES_USER:-ceramica}:${POSTGRES_PASSWORD:-ceramica_dev}@db:5432/${POSTGRES_DB:-ceramica}
+      PGHOST: db
+      PGPORT: 5432
+      PGUSER: ${POSTGRES_USER:-ceramica}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-ceramica_dev}
+      PGDATABASE: ${POSTGRES_DB:-ceramica}
     depends_on:
       db:
         condition: service_healthy
@@ -19,7 +21,6 @@ services:
 
   db:
     image: postgres:16-alpine
-    container_name: ceramica-db
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-ceramica}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ceramica_dev}

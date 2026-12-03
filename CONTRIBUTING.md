@@ -48,20 +48,20 @@ Formato: `tipo: descripción corta en minúscula`
 | `chore` | Mantenimiento, dependencias, configuración |
 | `ci` | Workflows y Docker |
 
-## Entrega del Avance 3
+## Entrega final
 
-Cuando el equipo autorice la publicación, revisa los PR de calidad y Docker pendientes e integra los cambios del avance por PR hacia `develop`. Revisa el diff respecto a `develop` actualizado, con especial atención al arranque de Compose, los scripts de `package.json` y los workflows. Enlaza los issues en los PR y actualiza el tablero con su estado real.
-
-Abre un PR de entrega de `develop` hacia `main`. Tras la revisión y los tres workflows en verde, actualiza tu checkout limpio de `main` y crea un tag anotado sobre el commit aprobado. Usa `v0.3.0` si el equipo confirma esa versión y el tag está libre:
+1. Enlaza el issue y haz que otro integrante revise el PR de integración. Conserva el historial del merge que documenta los conflictos resueltos.
+2. Integra en `main` y verifica los checks del commit resultante. Comprueba que Render muestre ese mismo SHA en Deploys.
+3. Crea el tag anotado desde la rama principal actualizada y publícalo cuando se apruebe la entrega.
 
 ```powershell
 git switch main
 git pull --ff-only origin main
-git tag -a v0.3.0 -m "Avance 3"
-git push origin refs/tags/v0.3.0
+git tag -a v1.0.0 -m "Ludier - Proyecto final"
+git push origin refs/tags/v1.0.0
 ```
 
-En GitHub Releases, publica el release a partir del tag y adjunta la URL pública verificada, la guía de ejecución y las evidencias de la entrega.
+Publica el release asociado con cambios de la tienda, persistencia, URL pública y guía de despliegue. Enlaza las evidencias desde el README y actualiza el tablero según los resultados observados.
 
 ## Protección de ramas (Settings → Branches)
 

@@ -1,6 +1,8 @@
 (function () {
   'use strict';
 
+  const escapar = window.LudierSVGs.escapeXml;
+
   // Clave de almacenamiento local para el carrito
   const CART_STORAGE_KEY = 'ludier_carrito';
 
@@ -211,16 +213,16 @@
         '<div class="cart-item">',
         '  <div class="cart-item-thumb">' + svgThumb + '</div>',
         '  <div class="cart-item-info">',
-        '    <h4 class="cart-item-title">' + item.nombre + '</h4>',
+        '    <h4 class="cart-item-title">' + escapar(item.nombre) + '</h4>',
         '    <div class="cart-item-price">' + formatoSoles(item.precio) + ' c/u</div>',
         '    <div class="cart-item-row">',
         '      <div class="quantity-control">',
-        '        <button type="button" aria-label="Restar una unidad" data-action="decrement" data-id="' + item.id + '">-</button>',
-        '        <input type="text" readonly value="' + item.cantidad + '" aria-label="Cantidad">',
-        '        <button type="button" aria-label="Sumar una unidad" data-action="increment" data-id="' + item.id + '">+</button>',
+        '        <button type="button" aria-label="Restar una unidad" data-action="decrement" data-id="' + escapar(item.id) + '">-</button>',
+        '        <input type="text" readonly value="' + escapar(item.cantidad) + '" aria-label="Cantidad">',
+        '        <button type="button" aria-label="Sumar una unidad" data-action="increment" data-id="' + escapar(item.id) + '">+</button>',
         '      </div>',
         '      <span style="font-weight: 700; color: var(--c-dark); font-size: 0.95rem;">' + formatoSoles(subtotalItem) + '</span>',
-        '      <button type="button" class="cart-item-remove" data-action="remove" data-id="' + item.id + '">Quitar</button>',
+        '      <button type="button" class="cart-item-remove" data-action="remove" data-id="' + escapar(item.id) + '">Quitar</button>',
         '    </div>',
         '  </div>',
         '</div>',
@@ -315,19 +317,19 @@
         : '';
 
       html += [
-        '<article class="product-card" data-category="' + normalizar(prod.categoria) + '" data-id="' + prod.id + '">',
-        '  <div class="product-visual-wrap" data-action="view-detail" data-id="' + prod.id + '" title="Ver detalle de ' + prod.nombre + '">',
-        '    <span class="card-category-badge">' + prod.categoria + '</span>',
+        '<article class="product-card" data-category="' + escapar(normalizar(prod.categoria)) + '" data-id="' + escapar(prod.id) + '">',
+        '  <div class="product-visual-wrap" data-action="view-detail" data-id="' + escapar(prod.id) + '" title="Ver detalle de ' + escapar(prod.nombre) + '">',
+        '    <span class="card-category-badge">' + escapar(prod.categoria) + '</span>',
         '    ' + svgIlustracion,
         '  </div>',
         '  <div class="product-info">',
-        '    <h3 class="product-title" data-action="view-detail" data-id="' + prod.id + '">' + prod.nombre + '</h3>',
-        '    <p class="product-dimensions">' + (prod.dimensiones || 'Pieza artesanal modelada a mano') + '</p>',
+        '    <h3 class="product-title" data-action="view-detail" data-id="' + escapar(prod.id) + '">' + escapar(prod.nombre) + '</h3>',
+        '    <p class="product-dimensions">' + escapar(prod.dimensiones || 'Pieza artesanal modelada a mano') + '</p>',
         '    <div class="product-price-row">',
         '      <div class="product-price"><span class="currency">S/</span>' + Number(prod.precio).toFixed(2) + '</div>',
         '      <div class="card-actions">',
-        '        <button class="btn btn-secondary btn-sm" data-action="view-detail" data-id="' + prod.id + '">Detalle</button>',
-        '        <button class="btn btn-primary btn-sm" data-action="add-cart" data-id="' + prod.id + '">Añadir</button>',
+        '        <button class="btn btn-secondary btn-sm" data-action="view-detail" data-id="' + escapar(prod.id) + '">Detalle</button>',
+        '        <button class="btn btn-primary btn-sm" data-action="add-cart" data-id="' + escapar(prod.id) + '">Añadir</button>',
         '      </div>',
         '    </div>',
         '  </div>',
@@ -369,13 +371,13 @@
       '    <span style="font-size: 0.8rem; color: var(--c-muted); margin-top: 1rem;">Ilustración vectorial original de la pieza</span>',
       '  </div>',
       '  <div class="modal-product-details">',
-      '    <span class="modal-product-category">' + prod.categoria + '</span>',
-      '    <h2 class="modal-product-title">' + prod.nombre + '</h2>',
+      '    <span class="modal-product-category">' + escapar(prod.categoria) + '</span>',
+      '    <h2 class="modal-product-title">' + escapar(prod.nombre) + '</h2>',
       '    <div class="modal-product-price">' + formatoSoles(prod.precio) + '</div>',
-      '    <p style="color: var(--c-charcoal); font-size: 0.95rem;">' + (prod.descripcion || 'Pieza de cerámica contemporánea elaborada a mano.') + '</p>',
+      '    <p style="color: var(--c-charcoal); font-size: 0.95rem;">' + escapar(prod.descripcion || 'Pieza de cerámica contemporánea elaborada a mano.') + '</p>',
       '    <div class="modal-specs-list">',
-      '      <div><strong>Dimensiones:</strong> ' + (prod.dimensiones || 'Según molde artesanal') + '</div>',
-      '      <div><strong>Acabado:</strong> ' + (prod.acabado || 'Gres esmaltado a alta temperatura') + '</div>',
+      '      <div><strong>Dimensiones:</strong> ' + escapar(prod.dimensiones || 'Según molde artesanal') + '</div>',
+      '      <div><strong>Acabado:</strong> ' + escapar(prod.acabado || 'Gres esmaltado a alta temperatura') + '</div>',
       '      <div><strong>Procedencia:</strong> Taller Ludier, Barranco (Lima, Perú)</div>',
       '      <div><strong>Cuidado:</strong> Apto para microondas y lavavajillas</div>',
       '    </div>',
@@ -469,7 +471,7 @@
 
       const itemsHtml = state.carrito
         .map(function (it) {
-          return it.cantidad + 'x ' + it.nombre + ' (' + formatoSoles(it.precio * it.cantidad) + ')';
+          return escapar(it.cantidad) + 'x ' + escapar(it.nombre) + ' (' + formatoSoles(it.precio * it.cantidad) + ')';
         })
         .join('<br>');
 
@@ -561,9 +563,9 @@
 
       if (elements.orderSuccessDetails) {
         elements.orderSuccessDetails.innerHTML = [
-          '<p><strong>Cliente:</strong> ' + data.pedido.cliente.nombre + '</p>',
-          '<p><strong>Dirección:</strong> ' + data.pedido.cliente.direccion + '</p>',
-          '<p><strong>Teléfono:</strong> ' + data.pedido.cliente.telefono + '</p>',
+          '<p><strong>Cliente:</strong> ' + escapar(data.pedido.cliente.nombre) + '</p>',
+          '<p><strong>Dirección:</strong> ' + escapar(data.pedido.cliente.direccion) + '</p>',
+          '<p><strong>Teléfono:</strong> ' + escapar(data.pedido.cliente.telefono) + '</p>',
           '<p><strong>Monto total:</strong> ' + formatoSoles(data.pedido.total) + '</p>',
         ].join('');
       }

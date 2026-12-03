@@ -48,6 +48,9 @@ module.exports = [
     rules: {
       'no-unused-vars': ['error', { argsIgnorePattern: '^_' }],
       eqeqeq: 'error',
+      curly: 'off',
+      'prefer-arrow-callback': 'off',
+      'object-shorthand': 'off',
     },
   },
 ];

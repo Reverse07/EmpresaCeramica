@@ -1,6 +1,8 @@
 (function () {
   'use strict';
 
+  const escapar = window.LudierSVGs.escapeXml;
+
   const TOKEN_STORAGE_KEY = 'ludier_admin_token';
 
   const state = {
@@ -202,18 +204,18 @@
       html += [
         '<tr>',
         '  <td><div class="table-thumb">' + svgThumb + '</div></td>',
-        '  <td style="font-weight: 600; color: var(--c-dark);">#' + p.id + '</td>',
+        '  <td style="font-weight: 600; color: var(--c-dark);">#' + escapar(p.id) + '</td>',
         '  <td>',
-        '    <div style="font-weight: 600; color: var(--c-dark);">' + p.nombre + '</div>',
-        '    <div style="font-size: 0.8rem; color: var(--c-muted); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' + (p.descripcion || '') + '</div>',
+        '    <div style="font-weight: 600; color: var(--c-dark);">' + escapar(p.nombre) + '</div>',
+        '    <div style="font-size: 0.8rem; color: var(--c-muted); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' + escapar(p.descripcion || '') + '</div>',
         '  </td>',
-        '  <td><span class="card-category-badge" style="position:static;">' + p.categoria + '</span></td>',
+        '  <td><span class="card-category-badge" style="position:static;">' + escapar(p.categoria) + '</span></td>',
         '  <td style="font-weight: 700; color: var(--c-clay-dark);">' + formatoSoles(p.precio) + '</td>',
-        '  <td style="font-size: 0.82rem; color: var(--c-muted);">' + (p.dimensiones || '-') + '<br><em>' + (p.acabado || '-') + '</em></td>',
+        '  <td style="font-size: 0.82rem; color: var(--c-muted);">' + escapar(p.dimensiones || '-') + '<br><em>' + escapar(p.acabado || '-') + '</em></td>',
         '  <td>',
         '    <div class="table-actions">',
-        '      <button class="btn btn-secondary btn-sm" data-action="edit-product" data-id="' + p.id + '">Editar</button>',
-        '      <button class="btn btn-secondary btn-sm" style="color: var(--c-error-text); border-color: #fca5a5;" data-action="delete-product" data-id="' + p.id + '">Eliminar</button>',
+        '      <button class="btn btn-secondary btn-sm" data-action="edit-product" data-id="' + escapar(p.id) + '">Editar</button>',
+        '      <button class="btn btn-secondary btn-sm" style="color: var(--c-error-text); border-color: #fca5a5;" data-action="delete-product" data-id="' + escapar(p.id) + '">Eliminar</button>',
         '    </div>',
         '  </td>',
         '</tr>',
@@ -260,21 +262,21 @@
           : 'badge-entregado';
 
       const itemsList = ped.items.map(function (it) {
-        return '<li><strong>' + it.cantidad + 'x</strong> ' + it.nombre + ' <span style="color:var(--c-muted);">(' + formatoSoles(it.subtotal || it.precioUnitario * it.cantidad) + ')</span></li>';
+        return '<li><strong>' + escapar(it.cantidad) + 'x</strong> ' + escapar(it.nombre) + ' <span style="color:var(--c-muted);">(' + formatoSoles(it.subtotal || it.precioUnitario * it.cantidad) + ')</span></li>';
       }).join('');
 
       html += [
         '<tr>',
         '  <td>',
-        '    <strong style="color: var(--c-dark); font-size: 0.95rem;">' + ped.id + '</strong><br>',
+        '    <strong style="color: var(--c-dark); font-size: 0.95rem;">' + escapar(ped.id) + '</strong><br>',
         '    <span style="font-size: 0.78rem; color: var(--c-muted);">' + formatoFecha(ped.creadoEn) + '</span>',
         '  </td>',
         '  <td>',
         '    <div class="customer-info-cell">',
-        '      <span class="customer-name">' + ped.cliente.nombre + '</span>',
-        '      <span class="customer-meta">📞 ' + ped.cliente.telefono + '</span>',
-        '      <span class="customer-meta">📍 ' + ped.cliente.direccion + '</span>',
-        (ped.cliente.notas ? '      <span class="customer-meta" style="font-style: italic;">📝 ' + ped.cliente.notas + '</span>' : ''),
+        '      <span class="customer-name">' + escapar(ped.cliente.nombre) + '</span>',
+        '      <span class="customer-meta">📞 ' + escapar(ped.cliente.telefono) + '</span>',
+        '      <span class="customer-meta">📍 ' + escapar(ped.cliente.direccion) + '</span>',
+        (ped.cliente.notas ? '      <span class="customer-meta" style="font-style: italic;">📝 ' + escapar(ped.cliente.notas) + '</span>' : ''),
         '    </div>',
         '  </td>',
         '  <td>',
@@ -282,10 +284,10 @@
         '  </td>',
         '  <td style="font-weight: 700; font-size: 1.1rem; color: var(--c-clay-dark);">' + formatoSoles(ped.total) + '</td>',
         '  <td>',
-        '    <span class="badge-status ' + badgeClase + '">' + ped.estado + '</span>',
+        '    <span class="badge-status ' + badgeClase + '">' + escapar(ped.estado) + '</span>',
         '  </td>',
         '  <td>',
-        '    <select class="status-select" data-action="change-order-status" data-id="' + ped.id + '">',
+        '    <select class="status-select" data-action="change-order-status" data-id="' + escapar(ped.id) + '">',
         '      <option value="pendiente"' + (ped.estado === 'pendiente' ? ' selected' : '') + '>Pendiente</option>',
         '      <option value="en preparación"' + (ped.estado === 'en preparación' ? ' selected' : '') + '>En preparación</option>',
         '      <option value="entregado"' + (ped.estado === 'entregado' ? ' selected' : '') + '>Entregado</option>',

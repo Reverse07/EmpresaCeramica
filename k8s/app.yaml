@@ -14,7 +14,7 @@ spec:
     spec:
       containers:
         - name: app
-          image: empresa-ceramica:avance3
+          image: empresa-ceramica:1.0.0
           imagePullPolicy: Never
           ports:
             - name: http

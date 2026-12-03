@@ -1,46 +1,49 @@
 # Ludier · EmpresaCeramica
 
-EmpresaCeramica es un proyecto académico del curso **Herramientas de Desarrollo** de la **Universidad Tecnológica del Perú**. Ludier es la tienda ficticia de cerámica artesanal creada para la demostración. El Avance 3 se presenta el **20 de noviembre de 2026 a las 10:00 a. m. (Lima)**.
+Proyecto final grupal del curso **Herramientas de Desarrollo** de la Universidad Tecnológica del Perú. Ludier es una tienda ficticia de cerámica artesanal de Barranco, Lima. La aplicación ofrece catálogo, filtros, búsqueda sin tildes, orden por precio, ficha de producto y carrito. La instalación con Docker Compose también permite registrar pedidos y consultar o actualizar su estado desde el panel de administración.
 
-**Demostración pública en Render:** [Tienda Ludier](https://empresa-ceramica-ludier.onrender.com/) · [Estado del servicio](https://empresa-ceramica-ludier.onrender.com/health) · [Catálogo JSON](https://empresa-ceramica-ludier.onrender.com/api/productos). La versión pública incluye catálogo, filtros, detalle y carrito. Los pedidos y el panel administrativo se demuestran en la instalación local.
+| Integrante | Aporte principal |
+| --- | --- |
+| [Reverse07](https://github.com/Reverse07) | Tienda, carrito, administración y pruebas HTTP |
+| [JhonEscriba3](https://github.com/JhonEscriba3) | Validación, cobertura y calidad de código |
+| [RibauAlexander](https://github.com/RibauAlexander) | Docker, Compose, PostgreSQL e infraestructura |
 
-| GitHub | Responsabilidad en CI | Workflow |
-| --- | --- | --- |
-| [@Reverse07](https://github.com/Reverse07) | Pruebas HTTP y unitarias con Node 20 y 22 | `ci-integrante-1.yml` |
-| [@JhonEscriba3](https://github.com/JhonEscriba3) | ESLint y auditoría de dependencias | `calidad-integrante-2.yml` |
-| [@RibauAlexander](https://github.com/RibauAlexander) | Imagen, Compose y pruebas de humo | `docker-integrante-3.yml` |
+## Probar la tienda
 
-## Instalación y prueba en Windows
-
-Desde la raíz del repositorio, en PowerShell con Node.js 20 o 22:
+En Windows con Node.js 20 o 22, desde la raíz del repositorio:
 
 ```powershell
 npm.cmd ci
 npm.cmd test
 npm.cmd run lint
-npm.cmd audit --omit=dev --audit-level=high
 $env:ADMIN_TOKEN = [guid]::NewGuid().ToString('N')
 npm.cmd start
 ```
 
-Abre `http://localhost:3000/` para la tienda y `http://localhost:3000/admin` para el panel. Ingresa en el panel el `ADMIN_TOKEN` de la sesión. El carrito se guarda en el navegador.
+Abre [la tienda local](http://localhost:3000/) o el [panel local](http://localhost:3000/admin). Para iniciar sesión, usa el valor de `ADMIN_TOKEN` de la sesión. En este modo, la API usa datos en memoria y el carrito se guarda en el navegador.
 
-PostgreSQL funciona en Docker Compose con un volumen persistente y un catálogo inicial de cuatro filas. Su integración con la API Express sigue pendiente. La API usa un catálogo de 12 productos en memoria y los cambios de productos y pedidos se descartan al reiniciar el proceso.
+**Demo completa con persistencia.** Usa [Docker Compose](docs/despliegue-docker.md#docker-y-docker-compose-en-windows). PostgreSQL conserva el catálogo y los pedidos al reiniciar la aplicación. Para comprobarlo, registra un pedido ficticio, actualiza su estado desde el panel, reinicia solo el servicio `app` y vuelve a abrir el pedido.
 
-| Ruta | Uso |
+**Demo pública.** [Tienda en Render](https://empresa-ceramica-ludier.onrender.com/) · [Estado](https://empresa-ceramica-ludier.onrender.com/health) · [API de productos](https://empresa-ceramica-ludier.onrender.com/api/productos). El servicio público funciona en modo catálogo con carrito. La demostración de pedidos y administración se hace en la instalación local.
+
+## Evidencias del curso
+
+| Unidad | Evidencia verificable |
 | --- | --- |
-| `GET /` | Tienda, catálogo, filtros y carrito |
-| `GET /health` | Estado HTTP de Express |
-| `GET /api/productos` y `GET /api/productos/:id` | Catálogo, filtro opcional `?categoria=vajilla` y ficha |
-| `POST /api/pedidos` | Registro de pedidos en la instalación local |
-| `GET /admin` | Interfaz de gestión local |
-| `POST /api/productos`, `PUT /api/productos/:id`, `DELETE /api/productos/:id`, `GET /api/pedidos` y `PATCH /api/pedidos/:id` | API de gestión con cabecera `x-admin-token` o `Authorization: Bearer …` |
+| Control de versiones | [Flujo Git](CONTRIBUTING.md), [PR de interfaz #1](https://github.com/Reverse07/EmpresaCeramica/pull/1) y [PR de despliegue #10](https://github.com/Reverse07/EmpresaCeramica/pull/10). La integración local de la candidata registró cinco conflictos y su resolución en el merge `228b675`. |
+| Colaboración, tareas e incidentes | [GitHub Issues](https://github.com/Reverse07/EmpresaCeramica/issues), [tablero del equipo](https://github.com/users/Reverse07/projects/1) y el incidente de la API descrito abajo. Las tareas cerradas deben enlazar el PR, la prueba o la captura que las acredita. |
+| Integración continua | [GitHub Actions](https://github.com/Reverse07/EmpresaCeramica/actions) y [plan de calidad](docs/calidad.md). Hay pruebas Node 20 y 22, ESLint, auditoría y una prueba de humo de Compose. |
+| Entrega continua y nube | [Blueprint de Render](render.yaml) y [guía de despliegue](docs/despliegue-docker.md#render). El Blueprint configura `main` y espera los checks antes del despliegue. |
+| Contenedores y orquestación | [Dockerfile](Dockerfile), [Compose](docker-compose.yml) y [Deployment y Service de Kubernetes](k8s/app.yaml). La [guía](docs/despliegue-docker.md) reproduce los arranques y las comprobaciones. |
 
-## Despliegue y entrega
+**Incidente corregido.** La rama principal publicada en `e5ac37a` documentaba `GET /api/categorias`, pero la petición devolvía 404. La aplicación ahora monta el router y deriva categorías únicas del catálogo activo. Las pruebas HTTP verifican que responde 200 y que devuelve nombres únicos y ordenados. [API](docs/api.md) · [Pruebas](test/categorias.test.js)
 
-- [Guía de Docker, Compose, Kubernetes y Render](docs/despliegue-docker.md)
-- [Flujo Git y GitHub](CONTRIBUTING.md)
-- [Plan de calidad y GitHub Actions](docs/calidad.md)
-- [Informe de Avance del Proyecto Final 3](docs/informe-avance-3.md)
+**Validación local de la candidata.** Consulta la [captura de la tienda](docs/capturas/tienda-final.png) y las [salidas reales de Compose y Kubernetes](docs/evidencia-local.txt). En Compose, el pedido ficticio conservó su estado tras reiniciar Express. En Kubernetes, el Service devolvió salud, doce piezas y la portada WebP.
 
-Las [capturas históricas](docs/capturas/) corresponden a la interfaz incorporada desde `develop`. El informe contiene las evidencias verificadas y los pasos para adjuntar las del despliegue.
+**Evidencias para publicar con la entrega.** Enlazar el PR aprobado, los checks del mismo commit, el release `v1.0.0`, el despliegue de Render y las capturas de Compose y Kubernetes. Las comprobaciones del avance anterior se conservan en el [informe del Avance 3](docs/informe-avance-3.md).
+
+## Guion breve de demostración
+
+1. Buscar una pieza sin tildes, ordenar por precio, abrir la ficha y añadirla al carrito.
+2. Registrar un pedido ficticio en Compose y mostrar su estado en administración. Reiniciar la aplicación y comprobar su persistencia.
+3. Mostrar el issue, los PR, la resolución del conflicto y los checks. Terminar con el release y el despliegue del mismo commit.

@@ -1,5 +1,5 @@
 # Override de desarrollo local — NO subir a producción.
-# Docker Compose lo aplica automáticamente sobre docker-compose.yml.
+# Usar con -f docker-compose.yml -f docker-compose.dev.yml.
 name: empresa-ceramica
 
 services:
@@ -12,10 +12,10 @@ services:
       LOG_LEVEL: debug
     # Expone el puerto del depurador de Node
     ports:
-      - "9229:9229"
+      - "127.0.0.1:9229:9229"
     command: ["node", "--inspect=0.0.0.0:9229", "src/server.js"]
 
   db:
     # Expone PostgreSQL al host para usar herramientas como psql o DBeaver
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"

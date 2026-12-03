@@ -1,17 +1,18 @@
 'use strict';
 
 const { Router } = require('express');
-const { productos } = require('../data/productos');
+const { conErrores } = require('../middleware/conErrores');
 
-const router = Router();
+function crearRouterCategorias(almacen) {
+  const router = Router();
 
-/**
- * GET /api/categorias
- * Devuelve la lista de categorías únicas disponibles en el catálogo.
- */
-router.get('/', (_req, res) => {
-  const categorias = [...new Set(productos.map((p) => p.categoria))].sort();
-  res.json({ categorias });
-});
+  router.get('/', conErrores(async (_req, res) => {
+    const productos = await almacen.listarProductos();
+    const categorias = [...new Set(productos.map((producto) => producto.categoria))].sort();
+    res.json({ categorias });
+  }));
 
-module.exports = router;
+  return router;
+}
+
+module.exports = { crearRouterCategorias };

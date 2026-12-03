@@ -1,91 +1,32 @@
-# Documentación de la API — EmpresaCeramica
+# API de Ludier
 
-Base URL: `http://localhost:3000`
+La tienda HTML está en `/`. Las rutas API devuelven JSON. El panel administrativo local se abre en `/admin`.
 
----
+| Método y ruta | Función | Acceso |
+| --- | --- | --- |
+| `GET /health` | Comprueba Express y la conexión a PostgreSQL cuando está configurada | Público |
+| `GET /api/configuracion` | Indica si el servicio está en modo catálogo | Público |
+| `GET /api/productos` | Lista piezas. Admite `?categoria=vajilla` | Público |
+| `GET /api/productos/:id` | Obtiene la ficha de una pieza | Público |
+| `GET /api/categorias` | Devuelve `{ "categorias": ["decoración", "vajilla"] }` para el catálogo inicial | Público |
+| `POST /api/productos` | Crea una pieza | Administración |
+| `PUT /api/productos/:id` | Actualiza una pieza | Administración |
+| `DELETE /api/productos/:id` | Elimina una pieza | Administración |
+| `POST /api/pedidos` | Registra cliente e ítems. El servidor calcula los importes | Instalación local |
+| `GET /api/pedidos` | Lista los pedidos | Administración |
+| `PATCH /api/pedidos/:id` | Actualiza el estado del pedido | Administración |
 
-## Estado del servicio
+## Autenticación y ejemplos
 
-### `GET /health`
+Para administración, envía `x-admin-token` o `Authorization: Bearer <token>` con el valor de `ADMIN_TOKEN`. En modo catálogo (`PUBLIC_CATALOG_ONLY=true`), el servicio devuelve 404 para las escrituras de productos, pedidos y panel.
 
-Verifica que la aplicación está en línea. Usado por el HEALTHCHECK del Dockerfile.
-
-**Respuesta exitosa `200`:**
-```json
-{ "estado": "ok" }
+```powershell
+Invoke-RestMethod 'http://localhost:3000/api/categorias'
+Invoke-RestMethod 'http://localhost:3000/api/pedidos' -Headers @{
+  'x-admin-token' = $env:ADMIN_TOKEN
+}
 ```
 
----
+Para registrar un pedido, envía un objeto con `cliente` (`nombre`, `telefono`, `direccion` y `notas` como campo opcional) e `items`, una lista de objetos con `productoId` y `cantidad`. El código devuelto tiene el formato `PED-1002`. Los estados válidos son `pendiente`, `en preparación` y `entregado`.
 
-## Productos
-
-### `GET /api/productos`
-
-Devuelve el catálogo completo de productos. Acepta filtro opcional por categoría.
-
-**Parámetros de consulta:**
-
-| Parámetro  | Tipo   | Requerido | Descripción                        |
-|------------|--------|-----------|------------------------------------|
-| `categoria`| string | No        | Filtra productos por categoría     |
-
-**Ejemplo sin filtro:**
-```
-GET /api/productos
-```
-```json
-[
-  { "id": 1, "nombre": "Taza de cerámica esmaltada", "categoria": "vajilla", "precio": 18.5 },
-  { "id": 3, "nombre": "Macetero mediano", "categoria": "decoración", "precio": 35.0 }
-]
-```
-
-**Ejemplo con filtro:**
-```
-GET /api/productos?categoria=vajilla
-```
-
----
-
-### `GET /api/productos/:id`
-
-Devuelve un producto por su identificador numérico.
-
-**Parámetros de ruta:**
-
-| Parámetro | Tipo    | Descripción           |
-|-----------|---------|-----------------------|
-| `id`      | integer | ID del producto       |
-
-**Respuesta exitosa `200`:**
-```json
-{ "id": 1, "nombre": "Taza de cerámica esmaltada", "categoria": "vajilla", "precio": 18.5 }
-```
-
-**Error `404`:**
-```json
-{ "error": "Producto no encontrado" }
-```
-
----
-
-## Categorías
-
-### `GET /api/categorias`
-
-Devuelve las categorías únicas disponibles en el catálogo, ordenadas alfabéticamente.
-
-**Respuesta exitosa `200`:**
-```json
-{ "categorias": ["decoración", "vajilla"] }
-```
-
----
-
-## Códigos de estado
-
-| Código | Significado                        |
-|--------|------------------------------------|
-| 200    | Solicitud exitosa                  |
-| 404    | Recurso no encontrado              |
-| 500    | Error interno del servidor         |
+Los errores de validación devuelven HTTP 400, el acceso administrativo sin token válido devuelve 401 y los recursos inexistentes devuelven 404. La comprobación de salud devuelve 503 si PostgreSQL está configurado y dejó de responder.

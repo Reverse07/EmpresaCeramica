@@ -6,13 +6,18 @@
  */
 function logger(req, res, next) {
   const inicio = Date.now();
-  const { method, url } = req;
+  const { method, path } = req;
+  const niveles = { debug: 0, info: 0, warn: 1, error: 2 };
+  const minimo = niveles[process.env.LOG_LEVEL] ?? 0;
 
   res.on('finish', () => {
     const ms = Date.now() - inicio;
     const estado = res.statusCode;
     const nivel = estado >= 500 ? 'ERROR' : estado >= 400 ? 'WARN' : 'INFO';
-    console.log(`[${nivel}] ${method} ${url} → ${estado} (${ms}ms)`);
+    if (niveles[nivel.toLowerCase()] < minimo) {
+      return;
+    }
+    console.log(`[${nivel}] ${method} ${path} -> ${estado} (${ms}ms)`);
   });
 
   next();

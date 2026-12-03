@@ -3,6 +3,8 @@ services:
     name: empresa-ceramica-ludier
     runtime: docker
     plan: free
+    branch: main
+    autoDeployTrigger: checksPass
     dockerfilePath: ./Dockerfile
     healthCheckPath: /health
     envVars:
