@@ -21,6 +21,7 @@
       </a>
 
       <nav class="nav-links" aria-label="Navegación principal">
+        <a href="#acabados" hidden>Acabados</a>
         <a href="#catalogo">Colección</a>
         <a href="#taller">El Taller</a>
         <a href="#contacto">Contacto</a>
@@ -56,26 +57,40 @@
             Vajilla y objetos decorativos de gres y terracota peruana, modelados a torno y a mano en nuestro taller.
           </p>
           <div class="hero-actions">
-            <a href="#catalogo" class="btn btn-primary">Explorar Catálogo</a>
-            <a href="#taller" class="btn btn-secondary">Conocer el Taller</a>
+            <a href="#catalogo" class="btn btn-primary">Ver la colección <span aria-hidden="true">↗</span></a>
+            <a href="#acabados" class="hero-text-link" hidden>Explorar acabados <span aria-hidden="true">↓</span></a>
           </div>
         </div>
 
-        <figure class="hero-visual">
-          <img src="images/coleccion-ludier.webp" alt="Jarr&oacute;n de terracota, taza de gres y cuenco verde oliva" width="1024" height="1024" fetchpriority="high">
-          <figcaption>Cer&aacute;mica de taller <span>Gres y terracota</span></figcaption>
-        </figure>
+        <picture class="hero-visual">
+          <source media="(max-width: 720px)" srcset="images/portada-ludier-movil.webp" width="840" height="700">
+          <img src="images/portada-ludier.webp" alt="Jarrón de terracota, cuenco verde oliva, taza y tetera iluminados por el sol" width="1672" height="941" fetchpriority="high">
+        </picture>
+      </div>
+    </section>
+
+    <section id="acabados" class="finish-section" aria-labelledby="finish-heading" hidden>
+      <div class="finish-visual" id="finish-visual" aria-hidden="true"></div>
+      <div class="finish-content">
+        <h2 id="finish-heading">La arcilla y sus acabados</h2>
+        <div id="finish-options" class="finish-options" role="group" aria-label="Elige un acabado">
+          <button class="finish-option finish-option--clay" type="button" data-finish-id="1" aria-pressed="false">Terracota</button>
+          <button class="finish-option finish-option--olive" type="button" data-finish-id="2" aria-pressed="false">Oliva</button>
+          <button class="finish-option finish-option--cobalt" type="button" data-finish-id="5" aria-pressed="false">Cobalto</button>
+        </div>
+        <div class="finish-piece" aria-live="polite">
+          <h3 id="finish-name"></h3>
+          <p id="finish-description"></p>
+        </div>
+        <button id="finish-detail" class="finish-detail" type="button">Ver ficha <span aria-hidden="true">↗</span></button>
       </div>
     </section>
 
     <!-- Catálogo de Productos con Filtros y Buscador -->
     <section id="catalogo" class="catalog-section" aria-labelledby="catalog-heading">
       <div class="section-header">
-        <span class="section-subtitle">Taller de Cerámica</span>
-        <h2 id="catalog-heading" class="section-title">Colección de Piezas Únicas</h2>
-        <p style="color: var(--c-muted); max-width: 540px; margin: 0 auto;">
-          Explora vajilla para tus mañanas y objetos de autor para tus espacios. Precios en soles peruanos (S/).
-        </p>
+        <h2 id="catalog-heading" class="section-title">La colección</h2>
+        <p>Vajilla y objetos de cerámica artesanal.</p>
       </div>
 
       <!-- Barra de herramientas: Filtros + Buscador -->
@@ -92,7 +107,7 @@
           </div>
 
           <!-- Filtro por categorías -->
-          <div class="filter-categories" id="category-filters" role="tablist" aria-label="Filtro de categorías">
+          <div class="filter-categories" id="category-filters" role="group" aria-label="Filtro de categorías">
             <button class="filter-btn active" data-category="todas" aria-pressed="true">Todas las piezas</button>
             <button class="filter-btn" data-category="vajilla" aria-pressed="false">Vajilla</button>
             <button class="filter-btn" data-category="decoración" aria-pressed="false">Decoración</button>
@@ -122,8 +137,7 @@
     <section id="taller" class="story-section" aria-labelledby="story-heading">
       <div class="story-container">
         <div class="story-content">
-          <span class="hero-pill" style="margin-bottom: 0.75rem;">Artesanía Peruana</span>
-          <h2 id="story-heading">La materia viva que habita tu hogar</h2>
+          <h2 id="story-heading">Del torno al fuego</h2>
           <p>
             En <strong>Ludier</strong> creemos en la belleza de lo imperfecto y lo pausado. En nuestro taller ubicado en Barranco, cada plato, taza o jarrón comienza como una porción de arcilla de canteras locales, para luego pasar por el torno, el secado natural y dos quemas al fuego.
           </p>
@@ -132,11 +146,11 @@
           </p>
           <div class="story-pillars">
             <div class="pillar-card">
-              <h4>El Torno</h4>
+              <h3>El torno</h3>
               <p>Curvas suaves modeladas con ritmo y tacto en torno de alfarero tradicional.</p>
             </div>
             <div class="pillar-card">
-              <h4>El Fuego</h4>
+              <h3>El fuego</h3>
               <p>Quema a 1240 °C para conferir máxima resistencia e impermeabilidad al gres.</p>
             </div>
           </div>
@@ -149,7 +163,7 @@
   </main>
 
   <!-- Modal Detalle de Producto -->
-  <div id="product-modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Detalle del producto">
+  <div id="product-modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="product-modal-title">
     <div id="product-modal-card" class="modal-card">
       <button class="modal-close-btn" id="product-modal-close" aria-label="Cerrar modal">&times;</button>
       <!-- Contenido inyectado por store.js -->

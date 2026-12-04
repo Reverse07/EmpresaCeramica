@@ -30,6 +30,7 @@
     carrito: [],
     pedidosHabilitados: false,
     productoSeleccionado: null,
+    origenDetalle: null,
   };
 
   // Referencias al DOM
@@ -40,6 +41,12 @@
     searchClear: document.getElementById('search-clear'),
     categoryFilters: document.getElementById('category-filters'),
     catalogSort: document.getElementById('catalog-sort'),
+    finishSection: document.getElementById('acabados'),
+    finishOptions: document.getElementById('finish-options'),
+    finishVisual: document.getElementById('finish-visual'),
+    finishName: document.getElementById('finish-name'),
+    finishDescription: document.getElementById('finish-description'),
+    finishDetail: document.getElementById('finish-detail'),
     cartToggleBtn: document.getElementById('cart-toggle-btn'),
     cartCounter: document.getElementById('cart-counter'),
     cartDrawerOverlay: document.getElementById('cart-drawer-overlay'),
@@ -264,6 +271,7 @@
       const datos = await res.json();
       state.productos = datos;
       renderizarCatalogo();
+      inicializarAcabados();
     } catch {
       if (elements.productsGrid) {
         elements.productsGrid.innerHTML = [
@@ -281,6 +289,33 @@
     }
   }
 
+  function seleccionarAcabado(opcion) {
+    const producto = state.productos.find((pieza) => pieza.id === Number(opcion.dataset.finishId));
+    if (!producto) return;
+
+    for (const boton of elements.finishOptions.querySelectorAll('button')) {
+      boton.setAttribute('aria-pressed', String(boton === opcion));
+    }
+    elements.finishVisual.innerHTML = renderizarImagen(producto);
+    elements.finishName.textContent = producto.nombre;
+    elements.finishDescription.textContent = producto.acabado || producto.descripcion;
+    elements.finishDetail.dataset.productId = producto.id;
+  }
+
+  function inicializarAcabados() {
+    const ids = new Set(state.productos.map((producto) => producto.id));
+    const opciones = [...elements.finishOptions.querySelectorAll('button')];
+    for (const opcion of opciones) {
+      opcion.hidden = !ids.has(Number(opcion.dataset.finishId));
+    }
+    const primera = opciones.find((opcion) => !opcion.hidden);
+    elements.finishSection.hidden = !primera;
+    for (const enlace of document.querySelectorAll('a[href="#acabados"]')) {
+      enlace.hidden = !primera;
+    }
+    if (primera) seleccionarAcabado(primera);
+  }
+
   // Filtrado y renderizado del catálogo
   function renderizarCatalogo() {
     if (!elements.productsGrid) return;
@@ -291,7 +326,7 @@
 
     const productosFiltrados = state.productos.filter(function (prod) {
       const cumpleCategoria = categoria === 'todas' || prod.categoria.toLowerCase() === categoria;
-      const textoCompleto = normalizar([prod.nombre, prod.descripcion, prod.categoria].join(' '));
+      const textoCompleto = normalizar([prod.nombre, prod.descripcion, prod.acabado, prod.categoria].join(' '));
       const cumpleTexto = !filtroTexto || textoCompleto.includes(filtroTexto);
       return cumpleCategoria && cumpleTexto;
     });
@@ -379,6 +414,7 @@
     if (!prod) return;
 
     state.productoSeleccionado = prod;
+    state.origenDetalle = document.activeElement;
 
     const contenidoModal = [
       '<div class="modal-product-layout">',
@@ -387,7 +423,7 @@
       '  </div>',
       '  <div class="modal-product-details">',
       '    <span class="modal-product-category">' + escapar(prod.categoria) + '</span>',
-      '    <h2 class="modal-product-title">' + escapar(prod.nombre) + '</h2>',
+      '    <h2 id="product-modal-title" class="modal-product-title">' + escapar(prod.nombre) + '</h2>',
       '    <div class="modal-product-price">' + formatoSoles(prod.precio) + '</div>',
       '    <p style="color: var(--c-charcoal); font-size: 0.95rem;">' + escapar(prod.descripcion || 'Pieza de cerámica contemporánea elaborada a mano.') + '</p>',
       '    <div class="modal-specs-list">',
@@ -447,14 +483,17 @@
 
     if (elements.productModalOverlay) {
       elements.productModalOverlay.classList.add('active');
+      document.getElementById('product-modal-close')?.focus();
     }
   }
 
   function cerrarModalDetalle() {
-    if (elements.productModalOverlay) {
+    if (elements.productModalOverlay?.classList.contains('active')) {
       elements.productModalOverlay.classList.remove('active');
+      state.origenDetalle?.focus();
     }
     state.productoSeleccionado = null;
+    state.origenDetalle = null;
   }
 
   // Cajón del Carrito
@@ -602,6 +641,13 @@
   // Inicialización de escuchadores de eventos
   function inicializarEventos() {
     elements.catalogSort.addEventListener('change', renderizarCatalogo);
+    elements.finishOptions.addEventListener('click', function (e) {
+      const opcion = e.target.closest('button[data-finish-id]');
+      if (opcion && opcion.getAttribute('aria-pressed') !== 'true') seleccionarAcabado(opcion);
+    });
+    elements.finishDetail.addEventListener('click', function () {
+      abrirDetalleProducto(Number(elements.finishDetail.dataset.productId));
+    });
 
     // Filtro por buscador
     if (elements.searchInput) {
