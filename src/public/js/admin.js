@@ -9,7 +9,6 @@
     token: '',
     productos: [],
     pedidos: [],
-    tabActual: 'productos',
     filtroEstadoPedido: 'todos',
     filtroBusquedaProducto: '',
     filtroCategoriaProducto: 'todas',
@@ -25,9 +24,10 @@
     logoutBtn: document.getElementById('admin-logout-btn'),
     sessionTokenIndicator: document.getElementById('session-token-indicator'),
     sessionTokenSpan: document.getElementById('session-token-display'),
-    tabBtns: document.querySelectorAll('.admin-tab-btn'),
-    tabProductos: document.getElementById('tab-productos-view'),
-    tabPedidos: document.getElementById('tab-pedidos-view'),
+    tabBtns: [...document.querySelectorAll('.admin-tab-btn')],
+    dashboardOrdersBtn: document.getElementById('dashboard-ver-pedidos'),
+    dashboardRecent: document.getElementById('dashboard-pedidos-recientes'),
+    dashboardStates: document.querySelectorAll('[data-dashboard-state]'),
     btnNuevoProducto: document.getElementById('btn-nuevo-producto'),
     productSearchInput: document.getElementById('admin-product-search'),
     productCategoryFilter: document.getElementById('admin-product-category-filter'),
@@ -36,11 +36,10 @@
     ordersTableBody: document.getElementById('orders-table-body'),
     ordersBadgeCount: document.getElementById('orders-badge-count'),
     orderSearchInput: document.getElementById('admin-order-search'),
+    statCatalogProducts: document.getElementById('stat-catalog-products'),
     statTotalOrders: document.getElementById('stat-total-orders'),
-    statPendingOrders: document.getElementById('stat-pending-orders'),
-    statPrepOrders: document.getElementById('stat-prep-orders'),
-    statDoneOrders: document.getElementById('stat-done-orders'),
-    statTotalRevenue: document.getElementById('stat-total-revenue'),
+    statActiveOrders: document.getElementById('stat-active-orders'),
+    statOrderAmount: document.getElementById('stat-order-amount'),
     orderFilterBtns: document.querySelectorAll('.order-filter-btn'),
     svgPreviewBox: document.getElementById('admin-svg-preview-box'),
     previewName: document.getElementById('admin-preview-name'),
@@ -136,9 +135,11 @@
         // Ignorar
       }
 
-      mostrarToast('Autenticación correcta como Administrador', 'success');
+      mostrarToast('Sesión iniciada', 'success');
       activarVistaAdmin();
-      cargarTodo();
+      renderizarResumenPedidos();
+      renderizarPedidos();
+      cargarProductos();
     } catch (err) {
       mostrarToast(err.message || 'Error de autenticación', 'error');
     }
@@ -147,9 +148,11 @@
   function activarVistaAdmin() {
     if (elements.authContainer) elements.authContainer.style.display = 'none';
     if (elements.appContainer) elements.appContainer.style.display = 'block';
+    if (elements.statCatalogProducts) elements.statCatalogProducts.textContent = '—';
+    activarPestana(elements.tabBtns[0]);
     if (elements.sessionTokenIndicator) elements.sessionTokenIndicator.classList.add('active');
     if (elements.sessionTokenSpan) {
-      elements.sessionTokenSpan.textContent = 'Token activo (' + state.token.substring(0, 8) + '•••)';
+      elements.sessionTokenSpan.textContent = 'Sesión activa';
     }
   }
 
@@ -168,15 +171,12 @@
     mostrarToast('Sesión cerrada correctamente');
   }
 
-  async function cargarTodo() {
-    await Promise.all([cargarProductos(), cargarPedidos()]);
-  }
-
   async function cargarProductos() {
     try {
       const res = await fetch('/api/productos');
       if (!res.ok) throw new Error('Error al obtener productos');
       state.productos = await res.json();
+      if (elements.statCatalogProducts) elements.statCatalogProducts.textContent = state.productos.length;
       renderizarProductos();
     } catch (err) {
       mostrarToast(err.message || 'Error al cargar productos', 'error');
@@ -194,6 +194,7 @@
       }
       if (!res.ok) throw new Error('Error al obtener pedidos');
       state.pedidos = await res.json();
+      renderizarResumenPedidos();
       renderizarPedidos();
     } catch (err) {
       mostrarToast(err.message || 'Error al cargar pedidos', 'error');
@@ -250,24 +251,36 @@
     elements.productsTableBody.innerHTML = html;
   }
 
+  function renderizarResumenPedidos() {
+    if (!elements.dashboardRecent) return;
+
+    const cantidades = { pendiente: 0, 'en preparación': 0, entregado: 0 };
+    let importe = 0;
+    for (const pedido of state.pedidos) {
+      if (Object.hasOwn(cantidades, pedido.estado)) cantidades[pedido.estado]++;
+      importe += Number(pedido.total || 0);
+    }
+    const total = state.pedidos.length;
+    elements.statTotalOrders.textContent = total;
+    elements.statActiveOrders.textContent = cantidades.pendiente + cantidades['en preparación'];
+    elements.statOrderAmount.textContent = formatoSoles(importe);
+
+    for (const fila of elements.dashboardStates) {
+      const cantidad = cantidades[fila.dataset.dashboardState];
+      fila.querySelector('strong').textContent = cantidad;
+      fila.querySelector('.dashboard-bar > span').style.width = (total ? cantidad / total * 100 : 0) + '%';
+    }
+    elements.dashboardRecent.innerHTML = state.pedidos.slice(0, 5).map(function (pedido) {
+      return '<li><div><strong>' + escapar(pedido.id) + '</strong><small>' +
+        escapar(formatoFecha(pedido.creadoEn)) + '</small></div><div><strong>' +
+        formatoSoles(pedido.total) + '</strong><small>' + escapar(pedido.estado) + '</small></div></li>';
+    }).join('') || '<li class="dashboard-empty">Todavía no hay pedidos registrados.</li>';
+  }
+
   function renderizarPedidos() {
     if (elements.ordersBadgeCount) {
       elements.ordersBadgeCount.textContent = state.pedidos.length;
     }
-
-    // Actualizar métricas
-    const total = state.pedidos.length;
-    const pendientes = state.pedidos.filter(function (p) { return p.estado === 'pendiente'; }).length;
-    const preparacion = state.pedidos.filter(function (p) { return p.estado === 'en preparación'; }).length;
-    const entregados = state.pedidos.filter(function (p) { return p.estado === 'entregado'; }).length;
-    const ingresos = state.pedidos.reduce(function (acc, p) { return acc + Number(p.total || 0); }, 0);
-
-    if (elements.statTotalOrders) elements.statTotalOrders.textContent = total;
-    if (elements.statPendingOrders) elements.statPendingOrders.textContent = pendientes;
-    if (elements.statPrepOrders) elements.statPrepOrders.textContent = preparacion;
-    if (elements.statDoneOrders) elements.statDoneOrders.textContent = entregados;
-    if (elements.statTotalRevenue) elements.statTotalRevenue.textContent = formatoSoles(ingresos);
-
     if (!elements.ordersTableBody) return;
 
     const consulta = state.filtroBusquedaPedido.trim().toLowerCase();
@@ -502,6 +515,20 @@
     }
   }
 
+  function activarPestana(seleccionada, moverFoco = false) {
+    if (!seleccionada) return;
+    for (const boton of elements.tabBtns) {
+      const activa = boton === seleccionada;
+      boton.classList.toggle('active', activa);
+      boton.setAttribute('aria-selected', String(activa));
+      boton.tabIndex = activa ? 0 : -1;
+      const idPanel = boton.getAttribute('aria-controls') || 'tab-' + boton.dataset.tab + '-view';
+      const panel = document.getElementById(idPanel);
+      if (panel) panel.hidden = !activa;
+    }
+    if (moverFoco) seleccionada.focus();
+  }
+
   function inicializarEventos() {
     // Autenticación
     if (elements.loginBtn && elements.tokenInput) {
@@ -520,24 +547,24 @@
     }
 
     // Pestañas
-    elements.tabBtns.forEach(function (btn) {
+    elements.tabBtns.forEach(function (btn, index, tabs) {
       btn.addEventListener('click', function () {
-        elements.tabBtns.forEach(function (b) {
-          b.classList.remove('active');
-          b.setAttribute('aria-selected', 'false');
-        });
-        btn.classList.add('active');
-        btn.setAttribute('aria-selected', 'true');
-        state.tabActual = btn.getAttribute('data-tab');
-
-        if (state.tabActual === 'productos') {
-          if (elements.tabProductos) elements.tabProductos.style.display = 'block';
-          if (elements.tabPedidos) elements.tabPedidos.style.display = 'none';
-        } else {
-          if (elements.tabProductos) elements.tabProductos.style.display = 'none';
-          if (elements.tabPedidos) elements.tabPedidos.style.display = 'block';
-        }
+        activarPestana(btn);
       });
+      btn.addEventListener('keydown', function (e) {
+        const destinos = {
+          ArrowRight: (index + 1) % tabs.length,
+          ArrowLeft: (index + tabs.length - 1) % tabs.length,
+          Home: 0,
+          End: tabs.length - 1,
+        };
+        if (!Object.hasOwn(destinos, e.key)) return;
+        e.preventDefault();
+        activarPestana(tabs[destinos[e.key]], true);
+      });
+    });
+    elements.dashboardOrdersBtn?.addEventListener('click', function () {
+      activarPestana(elements.tabBtns.find((btn) => btn.dataset.tab === 'pedidos'), true);
     });
 
     // Filtros de pedidos
