@@ -77,18 +77,72 @@
 
       <!-- Pestañas de navegación -->
       <nav class="admin-tabs" role="tablist" aria-label="Secciones administrativas">
-        <button class="admin-tab-btn active" data-tab="productos" role="tab" aria-selected="true">
-          <span>Gestión de Productos</span>
+        <button id="tab-resumen" class="admin-tab-btn active" data-tab="resumen" type="button" role="tab" aria-controls="tab-resumen-view" aria-selected="true">Resumen</button>
+        <button id="tab-productos" class="admin-tab-btn" data-tab="productos" type="button" role="tab" aria-controls="tab-productos-view" aria-selected="false" tabindex="-1">
+          <span>Productos</span>
           <span class="tab-badge" id="products-badge-count">0</span>
         </button>
-        <button class="admin-tab-btn" data-tab="pedidos" role="tab" aria-selected="false">
-          <span>Pedidos de Clientes</span>
+        <button id="tab-pedidos" class="admin-tab-btn" data-tab="pedidos" type="button" role="tab" aria-controls="tab-pedidos-view" aria-selected="false" tabindex="-1">
+          <span>Pedidos</span>
           <span class="tab-badge" id="orders-badge-count">0</span>
         </button>
       </nav>
 
-      <!-- Pestaña 1: Catálogo de Productos -->
-      <section id="tab-productos-view" role="tabpanel" aria-labelledby="tab-prod-heading">
+      <section id="tab-resumen-view" role="tabpanel" aria-labelledby="tab-resumen">
+        <div class="dashboard-heading">
+          <h1>Resumen del taller</h1>
+          <button id="dashboard-ver-pedidos" class="btn btn-secondary" type="button">Ver pedidos</button>
+        </div>
+
+        <div class="stats-grid dashboard-stats">
+          <div class="stat-card">
+            <div class="stat-card-title">Piezas en catálogo</div>
+            <div id="stat-catalog-products" class="stat-card-value">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-card-title">Pedidos registrados</div>
+            <div id="stat-total-orders" class="stat-card-value">—</div>
+          </div>
+          <div class="stat-card stat-pending">
+            <div class="stat-card-title">Pedidos por atender</div>
+            <div id="stat-active-orders" class="stat-card-value">—</div>
+          </div>
+          <div class="stat-card stat-amount">
+            <div class="stat-card-title">Importe de pedidos</div>
+            <div id="stat-order-amount" class="stat-card-value">—</div>
+          </div>
+        </div>
+
+        <div class="dashboard-panels">
+          <section class="dashboard-panel" aria-labelledby="dashboard-estados-heading">
+            <h2 id="dashboard-estados-heading">Pedidos por estado</h2>
+            <ul class="dashboard-status-list">
+              <li data-dashboard-state="pendiente">
+                <div>Pendientes <strong>—</strong></div>
+                <span class="dashboard-bar" aria-hidden="true"><span></span></span>
+              </li>
+              <li data-dashboard-state="en preparación">
+                <div>En preparación <strong>—</strong></div>
+                <span class="dashboard-bar" aria-hidden="true"><span></span></span>
+              </li>
+              <li data-dashboard-state="entregado">
+                <div>Entregados <strong>—</strong></div>
+                <span class="dashboard-bar" aria-hidden="true"><span></span></span>
+              </li>
+            </ul>
+          </section>
+
+          <section class="dashboard-panel" aria-labelledby="dashboard-recientes-heading">
+            <h2 id="dashboard-recientes-heading">Pedidos recientes</h2>
+            <ul id="dashboard-pedidos-recientes" class="dashboard-recent-list">
+              <li class="dashboard-empty">Cargando pedidos…</li>
+            </ul>
+          </section>
+        </div>
+      </section>
+
+      <!-- Catálogo de Productos -->
+      <section id="tab-productos-view" role="tabpanel" aria-labelledby="tab-productos" hidden>
         <div class="section-toolbar">
           <div>
             <h3 id="tab-prod-heading">Catálogo de Productos</h3>
@@ -129,32 +183,8 @@
         </div>
       </section>
 
-      <!-- Pestaña 2: Pedidos de Clientes -->
-      <section id="tab-pedidos-view" role="tabpanel" aria-labelledby="tab-ped-heading" style="display: none;">
-        <!-- Métricas rápidas -->
-        <div class="stats-grid">
-          <div class="stat-card">
-            <div class="stat-card-title">Total Pedidos</div>
-            <div id="stat-total-orders" class="stat-card-value">0</div>
-          </div>
-          <div class="stat-card stat-pending">
-            <div class="stat-card-title">Pendientes</div>
-            <div id="stat-pending-orders" class="stat-card-value">0</div>
-          </div>
-          <div class="stat-card stat-prep">
-            <div class="stat-card-title">En Preparación</div>
-            <div id="stat-prep-orders" class="stat-card-value">0</div>
-          </div>
-          <div class="stat-card stat-done">
-            <div class="stat-card-title">Entregados</div>
-            <div id="stat-done-orders" class="stat-card-value">0</div>
-          </div>
-          <div class="stat-card stat-revenue">
-            <div class="stat-card-title">Ingresos Totales</div>
-            <div id="stat-total-revenue" class="stat-card-value">S/ 0.00</div>
-          </div>
-        </div>
-
+      <!-- Pedidos de Clientes -->
+      <section id="tab-pedidos-view" role="tabpanel" aria-labelledby="tab-pedidos" hidden>
         <div class="section-toolbar">
           <div>
             <h3 id="tab-ped-heading">Pedidos Recibidos</h3>
