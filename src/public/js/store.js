@@ -40,6 +40,8 @@
     searchClear: document.getElementById('search-clear'),
     categoryFilters: document.getElementById('category-filters'),
     catalogSort: document.getElementById('catalog-sort'),
+    primaryNav: document.getElementById('primary-nav'),
+    mobileNavToggle: document.getElementById('mobile-nav-toggle'),
     cartToggleBtn: document.getElementById('cart-toggle-btn'),
     cartCounter: document.getElementById('cart-counter'),
     cartDrawerOverlay: document.getElementById('cart-drawer-overlay'),
@@ -254,6 +256,36 @@
     });
 
     elements.cartItemsList.innerHTML = html;
+  }
+
+  // Sincronización dinámica de categorías desde GET /api/categorias
+  function capitalizarCategoria(texto) {
+    if (!texto) return '';
+    return texto.charAt(0).toUpperCase() + texto.slice(1);
+  }
+
+  async function cargarCategorias() {
+    if (!elements.categoryFilters) return;
+    try {
+      const res = await fetch('/api/categorias');
+      if (!res.ok) return;
+      const datos = await res.json();
+      if (!Array.isArray(datos.categorias) || datos.categorias.length === 0) return;
+
+      const botones = [
+        '<button class="filter-btn' + (state.categoriaActual === 'todas' ? ' active' : '') + '" data-category="todas" aria-pressed="' + (state.categoriaActual === 'todas') + '">Todas las piezas</button>',
+      ];
+      datos.categorias.forEach(function (cat) {
+        const clave = String(cat).toLowerCase();
+        const activo = state.categoriaActual === clave;
+        botones.push(
+          '<button class="filter-btn' + (activo ? ' active' : '') + '" data-category="' + escapar(clave) + '" aria-pressed="' + activo + '">' + escapar(capitalizarCategoria(cat)) + '</button>'
+        );
+      });
+      elements.categoryFilters.innerHTML = botones.join('');
+    } catch {
+      // Conservar filtros estáticos de respaldo
+    }
   }
 
   // Carga de catálogo desde la API
@@ -720,18 +752,35 @@
       });
     }
 
+    // Menú móvil
+    if (elements.mobileNavToggle && elements.primaryNav) {
+      elements.mobileNavToggle.addEventListener('click', function () {
+        const abierta = elements.primaryNav.classList.toggle('open');
+        elements.mobileNavToggle.setAttribute('aria-expanded', String(abierta));
+      });
+      elements.primaryNav.addEventListener('click', function (e) {
+        if (e.target.closest('a')) {
+          elements.primaryNav.classList.remove('open');
+          elements.mobileNavToggle.setAttribute('aria-expanded', 'false');
+        }
+      });
+    }
+
     // Tecla Escape para cerrar modales
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape') {
         cerrarModalDetalle();
         cerrarCarrito();
         cerrarCheckout();
+        if (elements.primaryNav) elements.primaryNav.classList.remove('open');
+        if (elements.mobileNavToggle) elements.mobileNavToggle.setAttribute('aria-expanded', 'false');
       }
     });
   }
 
   // Inicio de la aplicación
   cargarCarrito();
+  cargarCategorias();
   cargarCatalogo();
   inicializarEventos();
   fetch('/api/configuracion')
