@@ -123,7 +123,7 @@
       });
 
       if (!res.ok) {
-        throw new Error('Token inválido. Verifica el valor de ADMIN_TOKEN en .env');
+        throw new Error('Token inválido. Usa el ADMIN_TOKEN configurado en este servidor.');
       }
 
       const pedidos = await res.json();

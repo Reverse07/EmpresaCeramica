@@ -36,7 +36,7 @@ export ADMIN_TOKEN=$(openssl rand -hex 32)
 npm start
 ```
 
-En modo catálogo (`PUBLIC_CATALOG_ONLY=true`), el servicio devuelve 404 para las escrituras de productos, pedidos y panel.
+En modo catálogo (`PUBLIC_CATALOG_ONLY=true`), el registro público de pedidos devuelve 404. El panel y las rutas administrativas se pueden habilitar con `PUBLIC_ADMIN_ENABLED=true` y `ADMIN_TOKEN`.
 
 ## 📡 Ejemplos de Uso
 
@@ -394,7 +394,7 @@ Invoke-RestMethod 'http://localhost:3000/api/pedidos/PED-1002' -Method Patch -He
 
 ## 📝 Notas Técnicas
 
-Para administración, envía `x-admin-token` o `Authorization: Bearer <token>` con el valor de `ADMIN_TOKEN`. En modo catálogo (`PUBLIC_CATALOG_ONLY=true`), el servicio devuelve 404 para las escrituras de productos, pedidos y panel.
+Para administración, envía `x-admin-token` o `Authorization: Bearer <token>` con el valor de `ADMIN_TOKEN`. En modo catálogo el registro público de pedidos devuelve 404, incluso con el panel habilitado.
 
 ```powershell
 Invoke-RestMethod 'http://localhost:3000/api/categorias'

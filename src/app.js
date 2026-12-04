@@ -45,19 +45,24 @@ function camposTextoValidos(...campos) {
 function crearApp(almacen = crearAlmacenMemoria()) {
   const app = express();
   const soloCatalogo = process.env.PUBLIC_CATALOG_ONLY === 'true';
+  const adminHabilitado = !soloCatalogo ||
+    (process.env.PUBLIC_ADMIN_ENABLED === 'true' && Boolean(process.env.ADMIN_TOKEN?.trim()));
   if (process.env.LOG_LEVEL) {
     app.use(logger);
   }
   app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/configuracion', (_req, res) => {
-    res.json({ soloCatalogo });
+    res.json(soloCatalogo && adminHabilitado ? { soloCatalogo, adminHabilitado } : { soloCatalogo });
   });
 
+  const noDisponible = (_req, res) => {
+    res.status(404).json({ error: 'Ruta no disponible en la demostración pública' });
+  };
   if (soloCatalogo) {
-    const noDisponible = (_req, res) => {
-      res.status(404).json({ error: 'Ruta no disponible en la demostración pública' });
-    };
+    app.post('/api/pedidos', noDisponible);
+  }
+  if (!adminHabilitado) {
     app.use(['/admin', '/admin.html', '/api/pedidos'], noDisponible);
     app.use('/api/productos', (req, res, next) => {
       if (req.method === 'GET' || req.method === 'HEAD') {

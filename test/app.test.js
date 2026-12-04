@@ -421,6 +421,30 @@ test('el catálogo público conserva la lectura y bloquea pedidos y administraci
   }
 });
 
+test('el modo catálogo puede habilitar el panel por token y mantiene cerrados los pedidos públicos', async (t) => {
+  process.env.PUBLIC_CATALOG_ONLY = 'true';
+  process.env.PUBLIC_ADMIN_ENABLED = 'true';
+  const app = crearApp();
+  delete process.env.PUBLIC_CATALOG_ONLY;
+  delete process.env.PUBLIC_ADMIN_ENABLED;
+
+  const demo = await new Promise((resolve) => {
+    const listener = app.listen(0, '127.0.0.1', () => resolve(listener));
+  });
+  t.after(() => new Promise((resolve) => demo.close(resolve)));
+  const url = `http://127.0.0.1:${demo.address().port}`;
+  const headers = { 'x-admin-token': DEFAULT_ADMIN_TOKEN };
+
+  const configuracion = await fetch(`${url}/api/configuracion`);
+  assert.deepEqual(await configuracion.json(), { soloCatalogo: true, adminHabilitado: true });
+  assert.equal((await fetch(`${url}/admin`)).status, 200);
+  assert.equal((await fetch(`${url}/api/pedidos`)).status, 401);
+  assert.equal((await fetch(`${url}/api/pedidos`, { headers })).status, 200);
+  assert.equal((await fetch(`${url}/api/pedidos`, { method: 'POST', headers })).status, 404);
+  assert.equal((await fetch(`${url}/api/productos/1`, { method: 'DELETE' })).status, 401);
+  assert.equal((await fetch(`${url}/api/productos/1`, { method: 'DELETE', headers })).status, 200);
+});
+
 test('GET /api/productos rechaza identificadores no enteros o no positivos', async () => {
   for (const id of ['abc', '0', '-1', '1.5']) {
     assert.equal((await fetch(`${base}/api/productos/${id}`)).status, 400);
