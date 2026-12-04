@@ -794,14 +794,16 @@
       if (!res.ok) throw new Error('Configuración no disponible');
       return res.json();
     })
-    .then(function ({ soloCatalogo }) {
+    .then(function ({ soloCatalogo, adminHabilitado }) {
       state.pedidosHabilitados = soloCatalogo === false;
       if (soloCatalogo) {
         elements.cartCheckoutBtn.style.display = 'none';
         document.getElementById('catalog-only-message').hidden = false;
-        document.querySelectorAll('a[href="/admin"]').forEach(function (enlace) {
-          enlace.hidden = true;
-        });
+        if (!adminHabilitado) {
+          document.querySelectorAll('a[href="/admin"]').forEach(function (enlace) {
+            enlace.hidden = true;
+          });
+        }
       }
       actualizarVistaCarrito();
     })

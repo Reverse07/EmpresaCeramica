@@ -105,7 +105,7 @@ Abre [la tienda local](http://localhost:3000/) o el [panel local](http://localho
 
 **Demo completa con persistencia.** Usa [Docker Compose](docs/despliegue-docker.md#docker-y-docker-compose-en-windows). PostgreSQL conserva el catálogo y los pedidos al reiniciar la aplicación. Para comprobarlo, registra un pedido ficticio, actualiza su estado desde el panel, reinicia solo el servicio `app` y vuelve a abrir el pedido.
 
-**Demo pública.** [Tienda en Render](https://empresa-ceramica-ludier.onrender.com/) · [Estado](https://empresa-ceramica-ludier.onrender.com/health) · [API de productos](https://empresa-ceramica-ludier.onrender.com/api/productos). El servicio público funciona en modo catálogo con carrito. La demostración de pedidos y administración se hace en la instalación local.
+**Demo pública.** [Tienda en Render](https://empresa-ceramica-ludier.onrender.com/) · [Estado](https://empresa-ceramica-ludier.onrender.com/health) · [API de productos](https://empresa-ceramica-ludier.onrender.com/api/productos). El servicio público funciona en modo catálogo con carrito. Los pedidos se demuestran en la instalación local. El panel de Render se puede habilitar por separado con un token. [Guía de despliegue](docs/despliegue-docker.md#render)
 
 ## Evidencias del curso
 
