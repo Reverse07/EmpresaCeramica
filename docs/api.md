@@ -434,3 +434,13 @@ Ver [docs/calidad.md](calidad.md) para más información sobre testing.
 Para registrar un pedido, envía un objeto con `cliente` (`nombre`, `telefono`, `direccion` y `notas` como campo opcional) e `items`, una lista de objetos con `productoId` y `cantidad`. El código devuelto tiene el formato `PED-1002`. Los estados válidos son `pendiente`, `en preparación` y `entregado`.
 
 Los errores de validación devuelven HTTP 400 (incluyendo identificadores `:id` no enteros o no positivos en `GET`, `PUT` y `DELETE`, así como cuerpos JSON malformados o superiores a `100kb`), el acceso administrativo sin token válido o con `ADMIN_TOKEN` sin configurar devuelve 401 y los recursos inexistentes devuelven 404. La comprobación de salud devuelve 503 si PostgreSQL está configurado y dejó de responder.
+
+## 🔍 Notas de Validación QA
+
+Los siguientes criterios fueron verificados por el equipo de calidad:
+
+- `precio` debe ser un número mayor a `0`. Valores negativos o cero retornan `400 Bad Request`.
+- `stock` debe ser un entero mayor o igual a `0`.
+- `nombre` no puede estar vacío ni contener solo espacios en blanco.
+- El header `Authorization` en rutas de administración debe tener el formato exacto `Bearer <token>`.
+- IDs en rutas (`:id`) deben ser números enteros positivos; cualquier otro valor retorna `400`.
