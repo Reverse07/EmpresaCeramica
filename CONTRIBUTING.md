@@ -48,20 +48,33 @@ Formato: `tipo: descripción corta en minúscula`
 | `chore` | Mantenimiento, dependencias, configuración |
 | `ci` | Workflows y Docker |
 
-## Releases
+## Entrega final
 
-```bash
-git checkout develop && git pull
-git checkout -b release/v0.2.0
-# pruebas finales y ajustes menores
-git checkout main && git merge --no-ff release/v0.2.0
-git tag -a v0.2.0 -m "Avance 2"
-git push origin main --tags
-git checkout develop && git merge --no-ff release/v0.2.0 && git push origin develop
+1. Enlaza el issue y haz que otro integrante revise el PR de integración. Conserva el historial del merge que documenta los conflictos resueltos.
+2. Integra en `main` y verifica los checks del commit resultante. Comprueba que Render muestre ese mismo SHA en Deploys.
+3. Crea el tag anotado desde la rama principal actualizada y publícalo cuando se apruebe la entrega.
+
+```powershell
+git switch main
+git pull --ff-only origin main
+git tag -a v1.0.0 -m "Ludier - Proyecto final"
+git push origin refs/tags/v1.0.0
 ```
 
-Luego se publica el Release en GitHub a partir del tag.
+Publica el release asociado con cambios de la tienda, persistencia, URL pública y guía de despliegue. Enlaza las evidencias desde el README y actualiza el tablero según los resultados observados.
 
 ## Protección de ramas (Settings → Branches)
 
 Para `main` y `develop`: exigir Pull Request, 1 aprobación como mínimo, que pasen los checks de los 3 workflows, y bloquear push directo y force push.
+
+## Checklist de calidad antes de abrir un PR
+
+Antes de solicitar revisión, el autor del PR debe verificar:
+
+- [ ] `npm test` pasa sin errores en Node 20 y 22
+- [ ] `npm run lint` no reporta errores ni advertencias
+- [ ] Los nuevos cambios tienen pruebas o están documentados
+- [ ] El mensaje de commit sigue el formato Conventional Commits
+- [ ] El PR describe claramente qué cambia y por qué
+
+> Este checklist es responsabilidad del equipo de QA liderado por [JhonEscriba3](https://github.com/JhonEscriba3).

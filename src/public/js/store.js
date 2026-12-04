@@ -1,6 +1,24 @@
 (function () {
   'use strict';
 
+  const escapar = window.LudierSVGs.escapeXml;
+
+  // Los identificadores de la colección se conservan en memoria y en PostgreSQL.
+  const fotosColeccion = new Map([
+    [1, 'taza-terracota'],
+    [2, 'plato-oliva'],
+    [3, 'macetero-terracota'],
+    [4, 'jarron-arena'],
+    [5, 'cuenco-cobalto'],
+    [6, 'tetera-negra'],
+    [7, 'florero-crema'],
+    [8, 'jarra-salvia'],
+    [9, 'macetero-colgante'],
+    [10, 'sahumador-negro'],
+    [11, 'pocillos-duo'],
+    [12, 'plato-engobe'],
+  ]);
+
   // Clave de almacenamiento local para el carrito
   const CART_STORAGE_KEY = 'ludier_carrito';
 
@@ -10,7 +28,9 @@
     categoriaActual: 'todas',
     filtroBusqueda: '',
     carrito: [],
+    pedidosHabilitados: false,
     productoSeleccionado: null,
+    origenDetalle: null,
   };
 
   // Referencias al DOM
@@ -20,6 +40,13 @@
     searchInput: document.getElementById('search-input'),
     searchClear: document.getElementById('search-clear'),
     categoryFilters: document.getElementById('category-filters'),
+    catalogSort: document.getElementById('catalog-sort'),
+    finishSection: document.getElementById('acabados'),
+    finishOptions: document.getElementById('finish-options'),
+    finishVisual: document.getElementById('finish-visual'),
+    finishName: document.getElementById('finish-name'),
+    finishDescription: document.getElementById('finish-description'),
+    finishDetail: document.getElementById('finish-detail'),
     cartToggleBtn: document.getElementById('cart-toggle-btn'),
     cartCounter: document.getElementById('cart-counter'),
     cartDrawerOverlay: document.getElementById('cart-drawer-overlay'),
@@ -45,9 +72,25 @@
     toastContainer: document.getElementById('toast-container'),
   };
 
+  const tieneAcabados = [
+    elements.finishSection, elements.finishOptions, elements.finishVisual,
+    elements.finishName, elements.finishDescription, elements.finishDetail,
+  ].every(Boolean);
+
   // Formateador de moneda en Soles
   function formatoSoles(monto) {
     return 'S/ ' + Number(monto).toFixed(2);
+  }
+
+  function renderizarImagen(producto, esDetalle = false) {
+    const foto = fotosColeccion.get(producto.id);
+    if (!foto) {
+      return window.LudierSVGs.obtenerSvgCeramica(producto.tipoSvg, producto.colorEsmalte, producto.nombre);
+    }
+
+    const alt = esDetalle ? escapar(producto.nombre) : '';
+    const carga = esDetalle ? 'eager' : 'lazy';
+    return `<img class="product-photo" src="/images/productos/${foto}.webp" alt="${alt}" width="768" height="768" loading="${carga}" decoding="async">`;
   }
 
   // Notificaciones flotantes
@@ -177,8 +220,8 @@
     }
 
     if (elements.cartCheckoutBtn) {
-      elements.cartCheckoutBtn.disabled = state.carrito.length === 0;
-      elements.cartCheckoutBtn.style.opacity = state.carrito.length === 0 ? '0.5' : '1';
+      elements.cartCheckoutBtn.disabled = !state.pedidosHabilitados || state.carrito.length === 0;
+      elements.cartCheckoutBtn.style.opacity = elements.cartCheckoutBtn.disabled ? '0.5' : '1';
     }
 
     if (!elements.cartItemsList) return;
@@ -200,25 +243,22 @@
 
     let html = '';
     state.carrito.forEach(function (item) {
-      const svgThumb = window.LudierSVGs
-        ? window.LudierSVGs.obtenerSvgCeramica(item.tipoSvg, item.colorEsmalte, item.nombre)
-        : '';
       const subtotalItem = item.precio * item.cantidad;
 
       html += [
         '<div class="cart-item">',
-        '  <div class="cart-item-thumb">' + svgThumb + '</div>',
+        '  <div class="cart-item-thumb">' + renderizarImagen(item) + '</div>',
         '  <div class="cart-item-info">',
-        '    <h4 class="cart-item-title">' + item.nombre + '</h4>',
+        '    <h4 class="cart-item-title">' + escapar(item.nombre) + '</h4>',
         '    <div class="cart-item-price">' + formatoSoles(item.precio) + ' c/u</div>',
         '    <div class="cart-item-row">',
         '      <div class="quantity-control">',
-        '        <button type="button" aria-label="Restar una unidad" data-action="decrement" data-id="' + item.id + '">-</button>',
-        '        <input type="text" readonly value="' + item.cantidad + '" aria-label="Cantidad">',
-        '        <button type="button" aria-label="Sumar una unidad" data-action="increment" data-id="' + item.id + '">+</button>',
+        '        <button type="button" aria-label="Restar una unidad" data-action="decrement" data-id="' + escapar(item.id) + '">-</button>',
+        '        <input type="text" readonly value="' + escapar(item.cantidad) + '" aria-label="Cantidad">',
+        '        <button type="button" aria-label="Sumar una unidad" data-action="increment" data-id="' + escapar(item.id) + '">+</button>',
         '      </div>',
         '      <span style="font-weight: 700; color: var(--c-dark); font-size: 0.95rem;">' + formatoSoles(subtotalItem) + '</span>',
-        '      <button type="button" class="cart-item-remove" data-action="remove" data-id="' + item.id + '">Quitar</button>',
+        '      <button type="button" class="cart-item-remove" data-action="remove" data-id="' + escapar(item.id) + '">Quitar</button>',
         '    </div>',
         '  </div>',
         '</div>',
@@ -236,6 +276,7 @@
       const datos = await res.json();
       state.productos = datos;
       renderizarCatalogo();
+      inicializarAcabados();
     } catch {
       if (elements.productsGrid) {
         elements.productsGrid.innerHTML = [
@@ -253,16 +294,46 @@
     }
   }
 
+  function seleccionarAcabado(opcion) {
+    const producto = state.productos.find((pieza) => pieza.id === Number(opcion.dataset.finishId));
+    if (!producto) return;
+
+    for (const boton of elements.finishOptions.querySelectorAll('button')) {
+      boton.setAttribute('aria-pressed', String(boton === opcion));
+    }
+    elements.finishVisual.innerHTML = renderizarImagen(producto);
+    elements.finishName.textContent = producto.nombre;
+    elements.finishDescription.textContent = producto.acabado || producto.descripcion;
+    elements.finishDetail.dataset.productId = producto.id;
+  }
+
+  function inicializarAcabados() {
+    if (!tieneAcabados) return;
+
+    const ids = new Set(state.productos.map((producto) => producto.id));
+    const opciones = [...elements.finishOptions.querySelectorAll('button')];
+    for (const opcion of opciones) {
+      opcion.hidden = !ids.has(Number(opcion.dataset.finishId));
+    }
+    const primera = opciones.find((opcion) => !opcion.hidden);
+    elements.finishSection.hidden = !primera;
+    for (const enlace of document.querySelectorAll('a[href="#acabados"]')) {
+      enlace.hidden = !primera;
+    }
+    if (primera) seleccionarAcabado(primera);
+  }
+
   // Filtrado y renderizado del catálogo
   function renderizarCatalogo() {
     if (!elements.productsGrid) return;
 
-    const filtroTexto = state.filtroBusqueda.trim().toLowerCase();
+    const normalizar = (texto) => texto.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '');
+    const filtroTexto = normalizar(state.filtroBusqueda.trim());
     const categoria = state.categoriaActual;
 
     const productosFiltrados = state.productos.filter(function (prod) {
       const cumpleCategoria = categoria === 'todas' || prod.categoria.toLowerCase() === categoria;
-      const textoCompleto = (prod.nombre + ' ' + (prod.descripcion || '')).toLowerCase();
+      const textoCompleto = normalizar([prod.nombre, prod.descripcion, prod.acabado, prod.categoria].join(' '));
       const cumpleTexto = !filtroTexto || textoCompleto.includes(filtroTexto);
       return cumpleCategoria && cumpleTexto;
     });
@@ -289,6 +360,7 @@
         resetBtn.addEventListener('click', function () {
           state.filtroBusqueda = '';
           state.categoriaActual = 'todas';
+          elements.catalogSort.value = 'coleccion';
           if (elements.searchInput) elements.searchInput.value = '';
           if (elements.searchClear) elements.searchClear.classList.remove('active');
           actualizarBotonesCategorias();
@@ -298,26 +370,28 @@
       return;
     }
 
+    const orden = elements.catalogSort.value;
+    if (orden !== 'coleccion') {
+      const direccion = orden === 'precio-asc' ? 1 : -1;
+      productosFiltrados.sort((a, b) => direccion * (a.precio - b.precio));
+    }
+
     let html = '';
     productosFiltrados.forEach(function (prod) {
-      const svgIlustracion = window.LudierSVGs
-        ? window.LudierSVGs.obtenerSvgCeramica(prod.tipoSvg, prod.colorEsmalte, prod.nombre)
-        : '';
-
       html += [
-        '<article class="product-card" data-id="' + prod.id + '">',
-        '  <div class="product-visual-wrap" data-action="view-detail" data-id="' + prod.id + '" title="Ver detalle de ' + prod.nombre + '">',
-        '    <span class="card-category-badge">' + prod.categoria + '</span>',
-        '    ' + svgIlustracion,
+        '<article class="product-card" data-category="' + escapar(normalizar(prod.categoria)) + '" data-id="' + escapar(prod.id) + '">',
+        '  <div class="product-visual-wrap" data-action="view-detail" data-id="' + escapar(prod.id) + '" title="Ver detalle de ' + escapar(prod.nombre) + '">',
+        '    <span class="card-category-badge">' + escapar(prod.categoria) + '</span>',
+        '    ' + renderizarImagen(prod),
         '  </div>',
         '  <div class="product-info">',
-        '    <h3 class="product-title" data-action="view-detail" data-id="' + prod.id + '">' + prod.nombre + '</h3>',
-        '    <p class="product-dimensions">' + (prod.dimensiones || 'Pieza artesanal modelada a mano') + '</p>',
+        '    <h3 class="product-title" data-action="view-detail" data-id="' + escapar(prod.id) + '">' + escapar(prod.nombre) + '</h3>',
+        '    <p class="product-dimensions">' + escapar(prod.dimensiones || 'Pieza artesanal modelada a mano') + '</p>',
         '    <div class="product-price-row">',
         '      <div class="product-price"><span class="currency">S/</span>' + Number(prod.precio).toFixed(2) + '</div>',
         '      <div class="card-actions">',
-        '        <button class="btn btn-secondary btn-sm" data-action="view-detail" data-id="' + prod.id + '">Detalle</button>',
-        '        <button class="btn btn-primary btn-sm" data-action="add-cart" data-id="' + prod.id + '">Añadir</button>',
+        '        <button class="btn btn-secondary btn-sm" data-action="view-detail" data-id="' + escapar(prod.id) + '">Detalle</button>',
+        '        <button class="btn btn-primary btn-sm" data-action="add-cart" data-id="' + escapar(prod.id) + '">Añadir</button>',
         '      </div>',
         '    </div>',
         '  </div>',
@@ -333,11 +407,9 @@
     if (!elements.categoryFilters) return;
     const botones = elements.categoryFilters.querySelectorAll('.filter-btn');
     botones.forEach(function (btn) {
-      if (btn.getAttribute('data-category') === state.categoriaActual) {
-        btn.classList.add('active');
-      } else {
-        btn.classList.remove('active');
-      }
+      const activo = btn.dataset.category === state.categoriaActual;
+      btn.classList.toggle('active', activo);
+      btn.setAttribute('aria-pressed', String(activo));
     });
   }
 
@@ -349,25 +421,21 @@
     if (!prod) return;
 
     state.productoSeleccionado = prod;
-
-    const svgDetalle = window.LudierSVGs
-      ? window.LudierSVGs.obtenerSvgCeramica(prod.tipoSvg, prod.colorEsmalte, prod.nombre)
-      : '';
+    state.origenDetalle = document.activeElement;
 
     const contenidoModal = [
       '<div class="modal-product-layout">',
       '  <div class="modal-product-visual">',
-      '    ' + svgDetalle,
-      '    <span style="font-size: 0.8rem; color: var(--c-muted); margin-top: 1rem;">Ilustración vectorial original de la pieza</span>',
+      '    ' + renderizarImagen(prod, true),
       '  </div>',
       '  <div class="modal-product-details">',
-      '    <span class="modal-product-category">' + prod.categoria + '</span>',
-      '    <h2 class="modal-product-title">' + prod.nombre + '</h2>',
+      '    <span class="modal-product-category">' + escapar(prod.categoria) + '</span>',
+      '    <h2 id="product-modal-title" class="modal-product-title">' + escapar(prod.nombre) + '</h2>',
       '    <div class="modal-product-price">' + formatoSoles(prod.precio) + '</div>',
-      '    <p style="color: var(--c-charcoal); font-size: 0.95rem;">' + (prod.descripcion || 'Pieza de cerámica contemporánea elaborada a mano.') + '</p>',
+      '    <p style="color: var(--c-charcoal); font-size: 0.95rem;">' + escapar(prod.descripcion || 'Pieza de cerámica contemporánea elaborada a mano.') + '</p>',
       '    <div class="modal-specs-list">',
-      '      <div><strong>Dimensiones:</strong> ' + (prod.dimensiones || 'Según molde artesanal') + '</div>',
-      '      <div><strong>Acabado:</strong> ' + (prod.acabado || 'Gres esmaltado a alta temperatura') + '</div>',
+      '      <div><strong>Dimensiones:</strong> ' + escapar(prod.dimensiones || 'Según molde artesanal') + '</div>',
+      '      <div><strong>Acabado:</strong> ' + escapar(prod.acabado || 'Gres esmaltado a alta temperatura') + '</div>',
       '      <div><strong>Procedencia:</strong> Taller Ludier, Barranco (Lima, Perú)</div>',
       '      <div><strong>Cuidado:</strong> Apto para microondas y lavavajillas</div>',
       '    </div>',
@@ -422,14 +490,17 @@
 
     if (elements.productModalOverlay) {
       elements.productModalOverlay.classList.add('active');
+      document.getElementById('product-modal-close')?.focus();
     }
   }
 
   function cerrarModalDetalle() {
-    if (elements.productModalOverlay) {
+    if (elements.productModalOverlay?.classList.contains('active')) {
       elements.productModalOverlay.classList.remove('active');
+      state.origenDetalle?.focus();
     }
     state.productoSeleccionado = null;
+    state.origenDetalle = null;
   }
 
   // Cajón del Carrito
@@ -446,6 +517,7 @@
 
   // Modal de Checkout / Formulario de Pedido
   function abrirCheckout() {
+    if (!state.pedidosHabilitados) return;
     if (state.carrito.length === 0) {
       mostrarToast('Tu carrito está vacío', 'error');
       return;
@@ -460,7 +532,7 @@
 
       const itemsHtml = state.carrito
         .map(function (it) {
-          return it.cantidad + 'x ' + it.nombre + ' (' + formatoSoles(it.precio * it.cantidad) + ')';
+          return escapar(it.cantidad) + 'x ' + escapar(it.nombre) + ' (' + formatoSoles(it.precio * it.cantidad) + ')';
         })
         .join('<br>');
 
@@ -552,9 +624,9 @@
 
       if (elements.orderSuccessDetails) {
         elements.orderSuccessDetails.innerHTML = [
-          '<p><strong>Cliente:</strong> ' + data.pedido.cliente.nombre + '</p>',
-          '<p><strong>Dirección:</strong> ' + data.pedido.cliente.direccion + '</p>',
-          '<p><strong>Teléfono:</strong> ' + data.pedido.cliente.telefono + '</p>',
+          '<p><strong>Cliente:</strong> ' + escapar(data.pedido.cliente.nombre) + '</p>',
+          '<p><strong>Dirección:</strong> ' + escapar(data.pedido.cliente.direccion) + '</p>',
+          '<p><strong>Teléfono:</strong> ' + escapar(data.pedido.cliente.telefono) + '</p>',
           '<p><strong>Monto total:</strong> ' + formatoSoles(data.pedido.total) + '</p>',
         ].join('');
       }
@@ -575,6 +647,17 @@
 
   // Inicialización de escuchadores de eventos
   function inicializarEventos() {
+    elements.catalogSort.addEventListener('change', renderizarCatalogo);
+    if (tieneAcabados) {
+      elements.finishOptions.addEventListener('click', function (e) {
+        const opcion = e.target.closest('button[data-finish-id]');
+        if (opcion && opcion.getAttribute('aria-pressed') !== 'true') seleccionarAcabado(opcion);
+      });
+      elements.finishDetail.addEventListener('click', function () {
+        abrirDetalleProducto(Number(elements.finishDetail.dataset.productId));
+      });
+    }
+
     // Filtro por buscador
     if (elements.searchInput) {
       elements.searchInput.addEventListener('input', function (e) {
@@ -706,6 +789,25 @@
   cargarCarrito();
   cargarCatalogo();
   inicializarEventos();
+  fetch('/api/configuracion')
+    .then(function (res) {
+      if (!res.ok) throw new Error('Configuración no disponible');
+      return res.json();
+    })
+    .then(function ({ soloCatalogo }) {
+      state.pedidosHabilitados = soloCatalogo === false;
+      if (soloCatalogo) {
+        elements.cartCheckoutBtn.style.display = 'none';
+        document.getElementById('catalog-only-message').hidden = false;
+        document.querySelectorAll('a[href="/admin"]').forEach(function (enlace) {
+          enlace.hidden = true;
+        });
+      }
+      actualizarVistaCarrito();
+    })
+    .catch(function () {
+      document.getElementById('catalog-only-message').hidden = false;
+    });
 
   // Soporte para capturas o demostración visual
   if (window.location.search.includes('demo=detalle-carrito')) {

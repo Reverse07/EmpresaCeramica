@@ -1,0 +1,20 @@
+# Propietarios por área del repositorio EmpresaCeramica (Ludier)
+* @Reverse07 @JhonEscriba3 @RibauAlexander
+
+# Capa de interfaz y rutas principales
+/src/public/ @Reverse07
+/src/routes/ @Reverse07
+
+# Capa de calidad, validación y pruebas
+/test/ @JhonEscriba3
+/eslint.config.js @JhonEscriba3
+/docs/calidad.md @JhonEscriba3
+
+# Capa de contenedores, base de datos e infraestructura
+/Dockerfile @RibauAlexander
+/docker-compose.yml @RibauAlexander
+/docker-compose.dev.yml @RibauAlexander
+/docker/ @RibauAlexander
+/k8s/ @RibauAlexander
+/Makefile @RibauAlexander
+/docs/despliegue-docker.md @RibauAlexander

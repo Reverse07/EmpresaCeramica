@@ -2,7 +2,10 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { crearApp, productos, DEFAULT_ADMIN_TOKEN } = require('../src/app');
+const { crearApp, productos } = require('../src/app');
+const DEFAULT_ADMIN_TOKEN = 'token-exclusivo-de-pruebas';
+process.env.ADMIN_TOKEN = DEFAULT_ADMIN_TOKEN;
+delete process.env.PUBLIC_CATALOG_ONLY;
 
 let servidor;
 let base;
@@ -367,6 +370,14 @@ test('GET / sirve la tienda pública en HTML', async () => {
   assert.equal(res.status, 200);
   const contentType = res.headers.get('content-type') || '';
   assert.ok(contentType.includes('text/html'), 'Debe responder con text/html');
+  const html = await res.text();
+  assert.ok(html.includes('images/coleccion-ludier.webp'));
+  for (const archivo of ['coleccion-ludier.webp', 'productos/taza-terracota.webp']) {
+    const imagen = await fetch(`${base}/images/${archivo}`);
+    assert.equal(imagen.status, 200);
+    assert.equal(imagen.headers.get('content-type'), 'image/webp');
+    await imagen.arrayBuffer();
+  }
 });
 
 test('GET /admin sirve el panel de administración en HTML', async () => {
@@ -376,3 +387,49 @@ test('GET /admin sirve el panel de administración en HTML', async () => {
   assert.ok(contentType.includes('text/html'), 'Debe responder con text/html');
 });
 
+test('el catálogo público conserva la lectura y bloquea pedidos y administración', async () => {
+  process.env.PUBLIC_CATALOG_ONLY = 'true';
+  const app = crearApp();
+  delete process.env.PUBLIC_CATALOG_ONLY;
+
+  const demo = await new Promise((resolve) => {
+    const listener = app.listen(0, '127.0.0.1', () => resolve(listener));
+  });
+  const url = `http://127.0.0.1:${demo.address().port}`;
+  try {
+    assert.deepEqual(await (await fetch(`${url}/api/configuracion`)).json(), { soloCatalogo: true });
+    for (const ruta of ['/', '/health', '/api/productos']) {
+      assert.equal((await fetch(url + ruta)).status, 200);
+    }
+    for (const [metodo, ruta] of [
+      ['GET', '/admin'],
+      ['GET', '/admin.html'],
+      ['GET', '/%61dmin.html'],
+      ['GET', '/api/pedidos'],
+      ['POST', '/api/pedidos'],
+      ['POST', '/api/productos'],
+      ['DELETE', '/api/productos/1'],
+    ]) {
+      const res = await fetch(url + ruta, {
+        method: metodo,
+        headers: { 'x-admin-token': DEFAULT_ADMIN_TOKEN },
+      });
+      assert.equal(res.status, 404, `${metodo} ${ruta}`);
+    }
+  } finally {
+    demo.close();
+  }
+});
+
+test('GET /api/productos rechaza identificadores no enteros o no positivos', async () => {
+  for (const id of ['abc', '0', '-1', '1.5']) {
+    assert.equal((await fetch(`${base}/api/productos/${id}`)).status, 400);
+  }
+});
+
+test('GET /api/configuracion responde con soloCatalogo false en modo normal', async () => {
+  const res = await fetch(`${base}/api/configuracion`);
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.soloCatalogo, false);
+});

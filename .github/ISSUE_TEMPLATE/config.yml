@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Tablero del equipo (GitHub Projects)
+    url: https://github.com/users/Reverse07/projects/1
+    about: Consulta el estado de las tareas y avances del proyecto Ludier
+  - name: Documentación de API
+    url: https://github.com/Reverse07/EmpresaCeramica/blob/main/docs/api.md
+    about: Revisa los endpoints disponibles y ejemplos de uso antes de abrir un issue

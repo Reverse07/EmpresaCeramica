@@ -5,12 +5,44 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ludier — Cerámica Artesanal Peruana | Taller en Lima</title>
   <meta name="description" content="Ludier es un taller peruano de cerámica artesanal contemporánea. Piezas utilitarias y decorativas hechas a mano en gres y terracota. Envíos a todo el Perú.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M30,35 Q28,80 50,80 Q72,80 70,35 Z' fill='%23c46d4e'/><ellipse cx='50' cy='35' rx='20' ry='6' fill='%23f4ede2'/></svg>">
+  <meta name="keywords" content="cerámica artesanal, cerámica peruana, vajilla artesanal, decoración cerámica, gres, terracota, Lima, Barranco, hecho a mano, taller cerámica">
+  <meta name="author" content="Ludier Cerámica Artesanal">
+  <meta name="theme-color" content="#c46d4e">
+  
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://empresa-ceramica-ludier.onrender.com/">
+  <meta property="og:title" content="Ludier — Cerámica Artesanal Peruana | Taller en Lima">
+  <meta property="og:description" content="Descubre nuestra colección de cerámica artesanal contemporánea. Vajilla y objetos decorativos de gres y terracota modelados a mano en nuestro taller de Barranco, Lima.">
+  <meta property="og:image" content="https://empresa-ceramica-ludier.onrender.com/images/coleccion-ludier.webp">
+  <meta property="og:image:alt" content="Colección de cerámica artesanal Ludier - Jarrón, taza y cuenco de gres">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:site_name" content="Ludier Cerámica">
+  
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://empresa-ceramica-ludier.onrender.com/">
+  <meta name="twitter:title" content="Ludier — Cerámica Artesanal Peruana">
+  <meta name="twitter:description" content="Vajilla y objetos decorativos de gres y terracota modelados a mano en Barranco, Lima.">
+  <meta name="twitter:image" content="https://empresa-ceramica-ludier.onrender.com/images/coleccion-ludier.webp">
+  
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/coleccion-ludier.webp">
+  
+  <!-- Icons -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M30,35 Q28,80 50,80 Q72,80 70,35 Z' fill='%23c46d4e'/><ellipse cx='50' cy='35' rx='20' ry='6' fill='%23f4ede2'/></svg>">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <!-- Styles -->
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
+  <a href="#contenido-principal" class="skip-link">Saltar al contenido principal</a>
 
   <!-- Encabezado y Navegación principal -->
   <header class="site-header" role="banner">
@@ -20,7 +52,7 @@
         <span class="brand-tagline">TALLER DE CERÁMICA • LIMA, PERÚ</span>
       </a>
 
-      <nav class="nav-links" aria-label="Navegación principal">
+      <nav id="primary-nav" class="nav-links" aria-label="Navegación principal">
         <a href="#catalogo">Colección</a>
         <a href="#taller">El Taller</a>
         <a href="#contacto">Contacto</a>
@@ -37,6 +69,13 @@
           <span style="font-size: 0.9rem;">Carrito</span>
           <span id="cart-counter" class="cart-counter" aria-live="polite">0</span>
         </button>
+        <button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="primary-nav">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
       </div>
     </div>
   </header>
@@ -48,61 +87,73 @@
     <section class="hero-section" aria-labelledby="hero-title">
       <div class="hero-container">
         <div class="hero-content">
-          <span class="hero-pill">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="10"/></svg>
-            Taller Artesanal en Barranco
-          </span>
+          <span class="hero-eyebrow">Taller artesanal &middot; Barranco, Lima</span>
           <h1 id="hero-title" class="hero-title">
-            Cerámica contemporánea nacida del <em>barro y el fuego</em>
+            Cer&aacute;mica hecha<br> <em>de barro y fuego</em>
           </h1>
           <p class="hero-description">
-            Diseñamos y horneamos piezas utilitarias y decorativas únicas. Cada pieza es modelada a torno o a mano en pastas de gres y terracotas peruanas de alta temperatura.
+            Vajilla y objetos decorativos de gres y terracota peruana, modelados a torno y a mano en nuestro taller.
           </p>
           <div class="hero-actions">
             <a href="#catalogo" class="btn btn-primary">Explorar Catálogo</a>
             <a href="#taller" class="btn btn-secondary">Conocer el Taller</a>
           </div>
-          <div class="hero-badges">
-            <div class="hero-badge-item">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              100% Hecho a mano
-            </div>
-            <div class="hero-badge-item">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              Gres de alta temperatura (1240 °C)
-            </div>
-            <div class="hero-badge-item">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
-              Esmaltes no tóxicos libres de plomo
-            </div>
-          </div>
         </div>
 
-        <div class="hero-visual" aria-hidden="true">
-          <div class="hero-card-art">
-            <span class="hero-card-tag">Pieza Icónica</span>
-            <svg class="ludier-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg">
-              <defs>
-                <radialGradient id="h-sombra" cx="50%" cy="50%" r="50%">
-                  <stop offset="0%" stop-color="#2a2521" stop-opacity="0.25"/>
-                  <stop offset="100%" stop-color="#2a2521" stop-opacity="0"/>
-                </radialGradient>
-                <linearGradient id="h-arcilla" x1="0%" y1="0%" x2="100%" y2="0%">
-                  <stop offset="0%" stop-color="#9e5638"/>
-                  <stop offset="50%" stop-color="#b86644"/>
-                  <stop offset="100%" stop-color="#8a472c"/>
-                </linearGradient>
-              </defs>
-              <ellipse cx="120" cy="205" rx="72" ry="14" fill="url(#h-sombra)" />
-              <path d="M 148 95 C 190 95, 190 160, 148 160" fill="none" stroke="#c46d4e" stroke-width="14" stroke-linecap="round" />
-              <rect x="74" y="165" width="80" height="20" rx="6" fill="url(#h-arcilla)" />
-              <path d="M 68 85 L 75 172 Q 76 178 84 178 L 144 178 Q 152 178 153 172 L 160 85 Z" fill="#c46d4e" />
-              <path d="M 68 115 Q 85 130 102 115 T 136 120 T 160 110 L 160 85 L 68 85 Z" fill="#ffffff" fill-opacity="0.22" />
-              <ellipse cx="114" cy="85" rx="46" ry="10" fill="#c46d4e" stroke="#f0ebe1" stroke-width="2" />
-              <ellipse cx="114" cy="85" rx="40" ry="7" fill="#43281c" fill-opacity="0.85" />
+        <figure class="hero-visual">
+          <img src="images/coleccion-ludier.webp" alt="Jarr&oacute;n de terracota, taza de gres y cuenco verde oliva" width="1024" height="1024" fetchpriority="high">
+          <figcaption>Cer&aacute;mica de taller <span>Gres y terracota</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Banda de atributos del taller -->
+    <section class="trust-strip" aria-label="Atributos artesanales del taller">
+      <div class="trust-strip-inner">
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M8 12h8M12 8v8"></path>
             </svg>
-            <h3 class="hero-card-caption">Taza Artesanal Ludier</h3>
-            <div class="hero-card-price">S/ 18.50</div>
+          </span>
+          <div>
+            <strong>Modelado a torno</strong>
+            <span>Piezas seriadas a mano en Barranco</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2c2 3 5 5 5 10a5 5 0 0 1-10 0c0-3 2-5 3-7 0 2 1 3 2 3 0-2 0-4 0-6z"></path>
+            </svg>
+          </span>
+          <div>
+            <strong>Quema a 1240 &deg;C</strong>
+            <span>Gres vitrificado de alta resistencia</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            </svg>
+          </span>
+          <div>
+            <strong>Esmaltes minerales</strong>
+            <span>F&oacute;rmulas propias aptas para alimentos</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="7" width="18" height="13" rx="2"></rect>
+              <path d="M16 3v4M8 3v4M3 11h18"></path>
+            </svg>
+          </span>
+          <div>
+            <strong>Despacho protegido</strong>
+            <span>Embalaje seguro a Lima y provincias</span>
           </div>
         </div>
       </div>
@@ -127,21 +178,28 @@
               <circle cx="11" cy="11" r="8"></circle>
               <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
             </svg>
-            <input type="text" id="search-input" placeholder="Buscar por pieza, acabado o uso..." aria-label="Buscar producto">
+            <input type="text" id="search-input" placeholder="Buscar pieza o acabado" aria-label="Buscar producto">
             <button id="search-clear" class="search-clear" aria-label="Limpiar búsqueda">&times;</button>
           </div>
 
           <!-- Filtro por categorías -->
           <div class="filter-categories" id="category-filters" role="tablist" aria-label="Filtro de categorías">
-            <button class="filter-btn active" data-category="todas" role="tab" aria-selected="true">Todas las piezas</button>
-            <button class="filter-btn" data-category="vajilla" role="tab" aria-selected="false">Vajilla</button>
-            <button class="filter-btn" data-category="decoración" role="tab" aria-selected="false">Decoración</button>
+            <button class="filter-btn active" data-category="todas" aria-pressed="true">Todas</button>
+            <button class="filter-btn" data-category="vajilla" aria-pressed="false">Vajilla</button>
+            <button class="filter-btn" data-category="decoración" aria-pressed="false">Decoración</button>
           </div>
         </div>
 
         <div class="catalog-status-bar">
-          <span id="catalog-count">Cargando catálogo del taller...</span>
-          <span>Envíos a domicilio en Lima y Provincias</span>
+          <span id="catalog-count" role="status">Cargando cat&aacute;logo del taller...</span>
+          <label class="catalog-sort" for="catalog-sort">
+            Ordenar
+            <select id="catalog-sort">
+              <option value="coleccion">Colecci&oacute;n</option>
+              <option value="precio-asc">Menor precio</option>
+              <option value="precio-desc">Mayor precio</option>
+            </select>
+          </label>
         </div>
       </div>
 
@@ -169,28 +227,17 @@
               <p>Curvas suaves modeladas con ritmo y tacto en torno de alfarero tradicional.</p>
             </div>
             <div class="pillar-card">
+              <h4>El Esmalte</h4>
+              <p>Pigmentos minerales formulados en taller, sin plomo y aptos para uso diario.</p>
+            </div>
+            <div class="pillar-card">
               <h4>El Fuego</h4>
               <p>Quema a 1240 °C para conferir máxima resistencia e impermeabilidad al gres.</p>
             </div>
           </div>
         </div>
 
-        <div class="story-visual" aria-hidden="true" style="text-align: center;">
-          <div style="background-color: var(--c-white); border: 1px solid var(--c-border); border-radius: var(--radius-lg); padding: 3rem 2rem; box-shadow: var(--shadow-md);">
-            <svg class="ludier-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" style="width: 200px; height: 200px; margin: 0 auto;">
-              <ellipse cx="120" cy="190" rx="55" ry="12" fill="#2a2521" fill-opacity="0.15" />
-              <path d="M 72 65 Q 60 170 120 170 Q 180 170 168 65 Z" fill="#556b43" />
-              <ellipse cx="120" cy="65" rx="48" ry="12" fill="#556b43" stroke="#e8e2d5" stroke-width="2" />
-              <ellipse cx="120" cy="65" rx="40" ry="8" fill="#231f1c" fill-opacity="0.4" />
-            </svg>
-            <div style="font-family: var(--font-serif); font-size: 1.5rem; margin-top: 1.5rem; color: var(--c-dark);">
-              «Objetos con memoria de manos artesanas»
-            </div>
-            <div style="font-size: 0.85rem; color: var(--c-muted); margin-top: 0.5rem;">
-              Taller Ludier • Lima, Perú
-            </div>
-          </div>
-        </div>
+        <img class="story-visual" src="/images/taller-ludier.webp" alt="Manos cubiertas de arcilla moldeando un cuenco en un torno de alfarería" width="960" height="720" loading="lazy" decoding="async">
       </div>
     </section>
 
@@ -208,8 +255,14 @@
   <div id="cart-drawer-overlay" class="cart-drawer-overlay" aria-hidden="true"></div>
   <aside id="cart-drawer" class="cart-drawer" role="dialog" aria-modal="true" aria-label="Carrito de compras">
     <div class="cart-header">
-      <h2>Tu Carrito</h2>
-      <button id="cart-close-btn" class="modal-close-btn" style="position: static;" aria-label="Cerrar carrito">&times;</button>
+      <div class="cart-header-title-group">
+        <h2>Tu Carrito</h2>
+        <span id="cart-drawer-count" class="cart-drawer-count">0</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <button id="cart-clear-btn" type="button" class="cart-clear-btn" hidden>Vaciar</button>
+        <button id="cart-close-btn" class="modal-close-btn" style="position: static;" aria-label="Cerrar carrito">&times;</button>
+      </div>
     </div>
 
     <div id="cart-items-list" class="cart-items-list" aria-live="polite">
@@ -229,7 +282,8 @@
         <span>Total</span>
         <span id="cart-total" style="color: var(--c-clay-dark);">S/ 0.00</span>
       </div>
-      <button id="cart-checkout-btn" class="btn btn-primary" style="width: 100%;">
+      <p id="catalog-only-message" hidden>Demostración del catálogo. Los pedidos se realizan en la instalación local.</p>
+      <button id="cart-checkout-btn" class="btn btn-primary" style="width: 100%;" disabled>
         Completar Pedido
       </button>
     </div>
@@ -343,6 +397,13 @@
       <span>Precios expresados en Nuevos Soles (S/). Hecho con barro, fuego y pasión en Perú.</span>
     </div>
   </footer>
+
+  <!-- Botón volver arriba -->
+  <button id="scroll-top-btn" type="button" class="scroll-top-btn" aria-label="Volver arriba" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
 
   <!-- Contenedor de notificaciones flotantes -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>

@@ -1,0 +1,26 @@
+{
+  "name": "Ludier - Cerámica Artesanal Peruana",
+  "short_name": "Ludier",
+  "description": "Taller de cerámica artesanal contemporánea en Barranco, Lima. Vajilla y objetos decorativos de gres y terracota.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#faf7f2",
+  "theme_color": "#c46d4e",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/images/coleccion-ludier.webp",
+      "sizes": "1024x1024",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": [
+    "shopping",
+    "lifestyle"
+  ],
+  "lang": "es-PE",
+  "dir": "ltr",
+  "scope": "/",
+  "prefer_related_applications": false
+}

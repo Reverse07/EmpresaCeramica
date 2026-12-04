@@ -4,10 +4,19 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Ludier — Panel de Administración de Taller</title>
+  <meta name="description" content="Panel administrativo de Ludier para gestión de productos y pedidos.">
   <meta name="robots" content="noindex, nofollow">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2324201c'/><path d='M30,35 Q28,80 50,80 Q72,80 70,35 Z' fill='%23c46d4e'/></svg>">
+  <meta name="theme-color" content="#24201c">
+  
+  <!-- Icons -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2324201c'/><path d='M30,35 Q28,80 50,80 Q72,80 70,35 Z' fill='%23c46d4e'/></svg>">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  
+  <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <!-- Styles -->
   <link rel="stylesheet" href="css/admin.css">
 </head>
 <body class="admin-body">
@@ -27,7 +36,7 @@
           ← Volver a la Tienda
         </a>
         <div class="admin-session-info">
-          <span class="token-indicator active" aria-hidden="true"></span>
+          <span id="session-token-indicator" class="token-indicator" aria-hidden="true"></span>
           <span id="session-token-display">Sin autenticar</span>
         </div>
         <button id="admin-logout-btn" class="btn btn-secondary btn-sm" style="color: #fca5a5; border-color: #7f1d1d;">
@@ -59,7 +68,7 @@
       </button>
 
       <div class="admin-auth-note">
-        <strong>Nota de desarrollo:</strong> El token se configura en la variable de entorno <code>ADMIN_TOKEN</code>. Valor por defecto para desarrollo: <code>ludier-dev-token-2026</code>.
+        El token se configura en la variable de entorno <code>ADMIN_TOKEN</code>.
       </div>
     </section>
 
@@ -87,9 +96,17 @@
               Crea, edita o elimina piezas del catálogo disponible en la tienda.
             </p>
           </div>
-          <button id="btn-nuevo-producto" class="btn btn-primary">
-            + Nueva Pieza
-          </button>
+          <div class="admin-toolbar-controls">
+            <input type="search" id="admin-product-search" class="admin-search-input" placeholder="Buscar pieza o acabado..." aria-label="Buscar producto en administración">
+            <select id="admin-product-category-filter" class="status-select" aria-label="Filtrar por categoría">
+              <option value="todas">Todas las categorías</option>
+              <option value="vajilla">Vajilla</option>
+              <option value="decoración">Decoración</option>
+            </select>
+            <button id="btn-nuevo-producto" class="btn btn-primary">
+              + Nueva Pieza
+            </button>
+          </div>
         </div>
 
         <div class="table-container">
@@ -132,6 +149,10 @@
             <div class="stat-card-title">Entregados</div>
             <div id="stat-done-orders" class="stat-card-value">0</div>
           </div>
+          <div class="stat-card stat-revenue">
+            <div class="stat-card-title">Ingresos Totales</div>
+            <div id="stat-total-revenue" class="stat-card-value">S/ 0.00</div>
+          </div>
         </div>
 
         <div class="section-toolbar">
@@ -142,12 +163,15 @@
             </p>
           </div>
 
-          <!-- Filtros de estado -->
-          <div class="filter-categories" style="gap: 0.4rem;">
-            <button class="filter-btn order-filter-btn active" data-status="todos">Todos</button>
-            <button class="filter-btn order-filter-btn" data-status="pendiente">Pendientes</button>
-            <button class="filter-btn order-filter-btn" data-status="en preparación">En preparación</button>
-            <button class="filter-btn order-filter-btn" data-status="entregado">Entregados</button>
+          <div class="admin-toolbar-controls">
+            <input type="search" id="admin-order-search" class="admin-search-input" placeholder="Buscar PED- o cliente..." aria-label="Buscar pedido">
+            <!-- Filtros de estado -->
+            <div class="filter-categories" style="gap: 0.4rem;">
+              <button class="filter-btn order-filter-btn active" data-status="todos">Todos</button>
+              <button class="filter-btn order-filter-btn" data-status="pendiente">Pendientes</button>
+              <button class="filter-btn order-filter-btn" data-status="en preparación">En preparación</button>
+              <button class="filter-btn order-filter-btn" data-status="entregado">Entregados</button>
+            </div>
           </div>
         </div>
 
@@ -182,6 +206,16 @@
       <h3 id="admin-product-modal-title" style="font-size: 1.8rem; margin-bottom: 1.25rem;">
         Crear Producto Cerámico
       </h3>
+
+      <div class="admin-preview-card" aria-live="polite">
+        <div id="admin-svg-preview-box" class="admin-preview-svg"></div>
+        <div class="admin-preview-meta">
+          <span class="admin-preview-kicker">Vista previa en tiempo real</span>
+          <strong id="admin-preview-name">Nueva pieza artesanal</strong>
+          <span id="admin-preview-price">S/ 0.00</span>
+          <em id="admin-preview-finish">Esmalte artesanal</em>
+        </div>
+      </div>
 
       <form id="admin-product-form">
         <input type="hidden" id="form-product-id">
@@ -265,7 +299,7 @@
         </div>
 
         <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.5rem;">
-          <button type="button" class="btn btn-secondary" onclick="document.getElementById('admin-product-modal-close').click();">
+          <button type="button" id="admin-form-cancel-btn" class="btn btn-secondary">
             Cancelar
           </button>
           <button type="submit" id="admin-form-submit-btn" class="btn btn-primary">

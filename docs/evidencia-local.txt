@@ -1,0 +1,20 @@
+Ludier - comprobaciones de la candidata local v1.0.0
+Fecha: 03/12/2026, Lima
+
+Docker Compose - docker compose -p ludier-verificacion-final ps
+NAME                              IMAGE                     COMMAND                  SERVICE   CREATED         STATUS                    PORTS
+ludier-verificacion-final-app-1   empresa-ceramica:latest   "docker-entrypoint.s..."   app       2 minutes ago   Up 57 seconds (healthy)   127.0.0.1:3358->3000/tcp
+ludier-verificacion-final-db-1    postgres:16-alpine        "docker-entrypoint.s..."   db        2 minutes ago   Up 2 minutes (healthy)    5432/tcp
+GET /health: {"estado":"ok"}
+SELECT count(*) FROM productos: 12
+
+Kubernetes - kubectl --context docker-desktop -n ludier-final-20261203 get deployment,pods,services
+NAME                               READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/empresa-ceramica   1/1     1            1           85s
+
+NAME                                    READY   STATUS    RESTARTS   AGE
+pod/empresa-ceramica-8669d58cf8-jhzrr   1/1     Running   0          85s
+
+NAME                       TYPE        CLUSTER-IP     EXTERNAL-IP   PORT(S)   AGE
+service/empresa-ceramica   ClusterIP   10.101.50.92   <none>        80/TCP    85s
+Verificacion por el Service ClusterIP: {"health":{"estado":"ok"},"productos":12,"portada":"image/webp"}

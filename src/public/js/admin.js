@@ -1,6 +1,8 @@
 (function () {
   'use strict';
 
+  const escapar = window.LudierSVGs.escapeXml;
+
   const TOKEN_STORAGE_KEY = 'ludier_admin_token';
 
   const state = {
@@ -9,6 +11,9 @@
     pedidos: [],
     tabActual: 'productos',
     filtroEstadoPedido: 'todos',
+    filtroBusquedaProducto: '',
+    filtroCategoriaProducto: 'todas',
+    filtroBusquedaPedido: '',
     productoEnEdicion: null,
   };
 
@@ -18,20 +23,29 @@
     tokenInput: document.getElementById('admin-token-input'),
     loginBtn: document.getElementById('admin-login-btn'),
     logoutBtn: document.getElementById('admin-logout-btn'),
+    sessionTokenIndicator: document.getElementById('session-token-indicator'),
     sessionTokenSpan: document.getElementById('session-token-display'),
     tabBtns: document.querySelectorAll('.admin-tab-btn'),
     tabProductos: document.getElementById('tab-productos-view'),
     tabPedidos: document.getElementById('tab-pedidos-view'),
     btnNuevoProducto: document.getElementById('btn-nuevo-producto'),
+    productSearchInput: document.getElementById('admin-product-search'),
+    productCategoryFilter: document.getElementById('admin-product-category-filter'),
     productsTableBody: document.getElementById('products-table-body'),
     productsBadgeCount: document.getElementById('products-badge-count'),
     ordersTableBody: document.getElementById('orders-table-body'),
     ordersBadgeCount: document.getElementById('orders-badge-count'),
+    orderSearchInput: document.getElementById('admin-order-search'),
     statTotalOrders: document.getElementById('stat-total-orders'),
     statPendingOrders: document.getElementById('stat-pending-orders'),
     statPrepOrders: document.getElementById('stat-prep-orders'),
     statDoneOrders: document.getElementById('stat-done-orders'),
+    statTotalRevenue: document.getElementById('stat-total-revenue'),
     orderFilterBtns: document.querySelectorAll('.order-filter-btn'),
+    svgPreviewBox: document.getElementById('admin-svg-preview-box'),
+    previewName: document.getElementById('admin-preview-name'),
+    previewPrice: document.getElementById('admin-preview-price'),
+    previewFinish: document.getElementById('admin-preview-finish'),
     productModalOverlay: document.getElementById('admin-product-modal-overlay'),
     productModalClose: document.getElementById('admin-product-modal-close'),
     productModalTitle: document.getElementById('admin-product-modal-title'),
@@ -46,6 +60,7 @@
     formDimensiones: document.getElementById('form-dimensiones'),
     formAcabado: document.getElementById('form-acabado'),
     formDescripcion: document.getElementById('form-descripcion'),
+    formCancelBtn: document.getElementById('admin-form-cancel-btn'),
     formSubmitBtn: document.getElementById('admin-form-submit-btn'),
     toastContainer: document.getElementById('toast-container'),
   };
@@ -132,6 +147,7 @@
   function activarVistaAdmin() {
     if (elements.authContainer) elements.authContainer.style.display = 'none';
     if (elements.appContainer) elements.appContainer.style.display = 'block';
+    if (elements.sessionTokenIndicator) elements.sessionTokenIndicator.classList.add('active');
     if (elements.sessionTokenSpan) {
       elements.sessionTokenSpan.textContent = 'Token activo (' + state.token.substring(0, 8) + '•••)';
     }
@@ -146,6 +162,8 @@
     }
     if (elements.authContainer) elements.authContainer.style.display = 'block';
     if (elements.appContainer) elements.appContainer.style.display = 'none';
+    if (elements.sessionTokenIndicator) elements.sessionTokenIndicator.classList.remove('active');
+    if (elements.sessionTokenSpan) elements.sessionTokenSpan.textContent = 'Sin autenticar';
     if (elements.tokenInput) elements.tokenInput.value = '';
     mostrarToast('Sesión cerrada correctamente');
   }
@@ -188,13 +206,22 @@
     }
     if (!elements.productsTableBody) return;
 
-    if (state.productos.length === 0) {
-      elements.productsTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 2rem;">No hay productos registrados en el catálogo.</td></tr>';
+    const consulta = state.filtroBusquedaProducto.trim().toLowerCase();
+    const categoriaFiltro = state.filtroCategoriaProducto;
+    const productosFiltrados = state.productos.filter(function (p) {
+      const coincideCat = categoriaFiltro === 'todas' || (p.categoria || '').toLowerCase() === categoriaFiltro;
+      const texto = [p.nombre, p.descripcion, p.acabado, p.categoria].join(' ').toLowerCase();
+      const coincideTexto = !consulta || texto.includes(consulta);
+      return coincideCat && coincideTexto;
+    });
+
+    if (productosFiltrados.length === 0) {
+      elements.productsTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 2rem; color: var(--c-muted);">No hay piezas que coincidan con el filtro actual.</td></tr>';
       return;
     }
 
     let html = '';
-    state.productos.forEach(function (p) {
+    productosFiltrados.forEach(function (p) {
       const svgThumb = window.LudierSVGs
         ? window.LudierSVGs.obtenerSvgCeramica(p.tipoSvg, p.colorEsmalte, p.nombre)
         : '';
@@ -202,18 +229,18 @@
       html += [
         '<tr>',
         '  <td><div class="table-thumb">' + svgThumb + '</div></td>',
-        '  <td style="font-weight: 600; color: var(--c-dark);">#' + p.id + '</td>',
+        '  <td style="font-weight: 600; color: var(--c-dark);">#' + escapar(p.id) + '</td>',
         '  <td>',
-        '    <div style="font-weight: 600; color: var(--c-dark);">' + p.nombre + '</div>',
-        '    <div style="font-size: 0.8rem; color: var(--c-muted); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' + (p.descripcion || '') + '</div>',
+        '    <div style="font-weight: 600; color: var(--c-dark);">' + escapar(p.nombre) + '</div>',
+        '    <div style="font-size: 0.8rem; color: var(--c-muted); max-width: 280px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">' + escapar(p.descripcion || '') + '</div>',
         '  </td>',
-        '  <td><span class="card-category-badge" style="position:static;">' + p.categoria + '</span></td>',
+        '  <td><span class="card-category-badge" style="position:static;">' + escapar(p.categoria) + '</span></td>',
         '  <td style="font-weight: 700; color: var(--c-clay-dark);">' + formatoSoles(p.precio) + '</td>',
-        '  <td style="font-size: 0.82rem; color: var(--c-muted);">' + (p.dimensiones || '-') + '<br><em>' + (p.acabado || '-') + '</em></td>',
+        '  <td style="font-size: 0.82rem; color: var(--c-muted);">' + escapar(p.dimensiones || '-') + '<br><em>' + escapar(p.acabado || '-') + '</em></td>',
         '  <td>',
         '    <div class="table-actions">',
-        '      <button class="btn btn-secondary btn-sm" data-action="edit-product" data-id="' + p.id + '">Editar</button>',
-        '      <button class="btn btn-secondary btn-sm" style="color: var(--c-error-text); border-color: #fca5a5;" data-action="delete-product" data-id="' + p.id + '">Eliminar</button>',
+        '      <button class="btn btn-secondary btn-sm" data-action="edit-product" data-id="' + escapar(p.id) + '">Editar</button>',
+        '      <button class="btn btn-secondary btn-sm" style="color: var(--c-error-text); border-color: #fca5a5;" data-action="delete-product" data-id="' + escapar(p.id) + '">Eliminar</button>',
         '    </div>',
         '  </td>',
         '</tr>',
@@ -233,17 +260,22 @@
     const pendientes = state.pedidos.filter(function (p) { return p.estado === 'pendiente'; }).length;
     const preparacion = state.pedidos.filter(function (p) { return p.estado === 'en preparación'; }).length;
     const entregados = state.pedidos.filter(function (p) { return p.estado === 'entregado'; }).length;
+    const ingresos = state.pedidos.reduce(function (acc, p) { return acc + Number(p.total || 0); }, 0);
 
     if (elements.statTotalOrders) elements.statTotalOrders.textContent = total;
     if (elements.statPendingOrders) elements.statPendingOrders.textContent = pendientes;
     if (elements.statPrepOrders) elements.statPrepOrders.textContent = preparacion;
     if (elements.statDoneOrders) elements.statDoneOrders.textContent = entregados;
+    if (elements.statTotalRevenue) elements.statTotalRevenue.textContent = formatoSoles(ingresos);
 
     if (!elements.ordersTableBody) return;
 
+    const consulta = state.filtroBusquedaPedido.trim().toLowerCase();
     const pedidosFiltrados = state.pedidos.filter(function (p) {
-      if (state.filtroEstadoPedido === 'todos') return true;
-      return p.estado === state.filtroEstadoPedido;
+      const coincideEstado = state.filtroEstadoPedido === 'todos' || p.estado === state.filtroEstadoPedido;
+      const texto = [p.id, p.cliente && p.cliente.nombre, p.cliente && p.cliente.direccion].join(' ').toLowerCase();
+      const coincideTexto = !consulta || texto.includes(consulta);
+      return coincideEstado && coincideTexto;
     });
 
     if (pedidosFiltrados.length === 0) {
@@ -260,21 +292,21 @@
           : 'badge-entregado';
 
       const itemsList = ped.items.map(function (it) {
-        return '<li><strong>' + it.cantidad + 'x</strong> ' + it.nombre + ' <span style="color:var(--c-muted);">(' + formatoSoles(it.subtotal || it.precioUnitario * it.cantidad) + ')</span></li>';
+        return '<li><strong>' + escapar(it.cantidad) + 'x</strong> ' + escapar(it.nombre) + ' <span style="color:var(--c-muted);">(' + formatoSoles(it.subtotal || it.precioUnitario * it.cantidad) + ')</span></li>';
       }).join('');
 
       html += [
         '<tr>',
         '  <td>',
-        '    <strong style="color: var(--c-dark); font-size: 0.95rem;">' + ped.id + '</strong><br>',
+        '    <strong style="color: var(--c-dark); font-size: 0.95rem;">' + escapar(ped.id) + '</strong><br>',
         '    <span style="font-size: 0.78rem; color: var(--c-muted);">' + formatoFecha(ped.creadoEn) + '</span>',
         '  </td>',
         '  <td>',
         '    <div class="customer-info-cell">',
-        '      <span class="customer-name">' + ped.cliente.nombre + '</span>',
-        '      <span class="customer-meta">📞 ' + ped.cliente.telefono + '</span>',
-        '      <span class="customer-meta">📍 ' + ped.cliente.direccion + '</span>',
-        (ped.cliente.notas ? '      <span class="customer-meta" style="font-style: italic;">📝 ' + ped.cliente.notas + '</span>' : ''),
+        '      <span class="customer-name">' + escapar(ped.cliente.nombre) + '</span>',
+        '      <span class="customer-meta">📞 ' + escapar(ped.cliente.telefono) + '</span>',
+        '      <span class="customer-meta">📍 ' + escapar(ped.cliente.direccion) + '</span>',
+        (ped.cliente.notas ? '      <span class="customer-meta" style="font-style: italic;">📝 ' + escapar(ped.cliente.notas) + '</span>' : ''),
         '    </div>',
         '  </td>',
         '  <td>',
@@ -282,10 +314,10 @@
         '  </td>',
         '  <td style="font-weight: 700; font-size: 1.1rem; color: var(--c-clay-dark);">' + formatoSoles(ped.total) + '</td>',
         '  <td>',
-        '    <span class="badge-status ' + badgeClase + '">' + ped.estado + '</span>',
+        '    <span class="badge-status ' + badgeClase + '">' + escapar(ped.estado) + '</span>',
         '  </td>',
         '  <td>',
-        '    <select class="status-select" data-action="change-order-status" data-id="' + ped.id + '">',
+        '    <select class="status-select" data-action="change-order-status" data-id="' + escapar(ped.id) + '">',
         '      <option value="pendiente"' + (ped.estado === 'pendiente' ? ' selected' : '') + '>Pendiente</option>',
         '      <option value="en preparación"' + (ped.estado === 'en preparación' ? ' selected' : '') + '>En preparación</option>',
         '      <option value="entregado"' + (ped.estado === 'entregado' ? ' selected' : '') + '>Entregado</option>',
@@ -316,6 +348,21 @@
     } catch (err) {
       mostrarToast(err.message || 'No fue posible actualizar el estado', 'error');
     }
+  }
+
+  function actualizarVistaPreviaProducto() {
+    const tipoSvg = elements.formTipoSvg ? elements.formTipoSvg.value : 'taza';
+    const color = (elements.formColorHex ? elements.formColorHex.value : '#c4704f').trim();
+    const nombre = (elements.formNombre ? elements.formNombre.value : '').trim() || 'Nueva pieza artesanal';
+    const precio = parseFloat(elements.formPrecio ? elements.formPrecio.value : '0');
+    const acabado = (elements.formAcabado ? elements.formAcabado.value : '').trim() || 'Esmalte artesanal';
+
+    if (elements.svgPreviewBox && window.LudierSVGs) {
+      elements.svgPreviewBox.innerHTML = window.LudierSVGs.obtenerSvgCeramica(tipoSvg, color, nombre);
+    }
+    if (elements.previewName) elements.previewName.textContent = nombre;
+    if (elements.previewPrice) elements.previewPrice.textContent = formatoSoles(Number.isFinite(precio) && precio > 0 ? precio : 0);
+    if (elements.previewFinish) elements.previewFinish.textContent = acabado;
   }
 
   function abrirModalProducto(producto) {
@@ -351,6 +398,7 @@
     if (elements.productModalOverlay) {
       elements.productModalOverlay.classList.add('active');
     }
+    actualizarVistaPreviaProducto();
   }
 
   function cerrarModalProducto() {
@@ -474,8 +522,12 @@
     // Pestañas
     elements.tabBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        elements.tabBtns.forEach(function (b) { b.classList.remove('active'); });
+        elements.tabBtns.forEach(function (b) {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
         state.tabActual = btn.getAttribute('data-tab');
 
         if (state.tabActual === 'productos') {
@@ -535,6 +587,9 @@
     if (elements.productModalClose) {
       elements.productModalClose.addEventListener('click', cerrarModalProducto);
     }
+    if (elements.formCancelBtn) {
+      elements.formCancelBtn.addEventListener('click', cerrarModalProducto);
+    }
     if (elements.productModalOverlay) {
       elements.productModalOverlay.addEventListener('click', function (e) {
         if (e.target === elements.productModalOverlay) {
@@ -546,15 +601,43 @@
       elements.productForm.addEventListener('submit', guardarProducto);
     }
 
-    // Sincronización de color picker
+    // Búsqueda y filtro en catálogo y pedidos
+    if (elements.productSearchInput) {
+      elements.productSearchInput.addEventListener('input', function (e) {
+        state.filtroBusquedaProducto = e.target.value;
+        renderizarProductos();
+      });
+    }
+    if (elements.productCategoryFilter) {
+      elements.productCategoryFilter.addEventListener('change', function (e) {
+        state.filtroCategoriaProducto = e.target.value;
+        renderizarProductos();
+      });
+    }
+    if (elements.orderSearchInput) {
+      elements.orderSearchInput.addEventListener('input', function (e) {
+        state.filtroBusquedaPedido = e.target.value;
+        renderizarPedidos();
+      });
+    }
+
+    // Sincronización de color picker y vista previa en tiempo real
     if (elements.formColorEsmalte && elements.formColorHex) {
       elements.formColorEsmalte.addEventListener('input', function (e) {
         elements.formColorHex.value = e.target.value;
+        actualizarVistaPreviaProducto();
       });
       elements.formColorHex.addEventListener('input', function (e) {
         elements.formColorEsmalte.value = e.target.value;
+        actualizarVistaPreviaProducto();
       });
     }
+    [elements.formNombre, elements.formPrecio, elements.formTipoSvg, elements.formAcabado].forEach(function (campo) {
+      if (campo) {
+        campo.addEventListener('input', actualizarVistaPreviaProducto);
+        campo.addEventListener('change', actualizarVistaPreviaProducto);
+      }
+    });
 
     // Paleta de presets de colores
     const colorPresets = document.querySelectorAll('.color-preset');
@@ -563,6 +646,7 @@
         const c = preset.getAttribute('data-color');
         if (elements.formColorEsmalte) elements.formColorEsmalte.value = c;
         if (elements.formColorHex) elements.formColorHex.value = c;
+        actualizarVistaPreviaProducto();
       });
     });
 
@@ -586,9 +670,5 @@
 
   if (tokenGuardado) {
     verificarYConectar(tokenGuardado);
-  } else if (window.location.search.includes('demo=admin')) {
-    setTimeout(function () {
-      verificarYConectar('ludier-dev-token-2026');
-    }, 400);
   }
 })();
