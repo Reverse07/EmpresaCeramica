@@ -1,5 +1,15 @@
 # Ludier · EmpresaCeramica
 
+[![CI - Pruebas (Integrante 1)](https://github.com/Reverse07/EmpresaCeramica/actions/workflows/ci-integrante-1.yml/badge.svg)](https://github.com/Reverse07/EmpresaCeramica/actions/workflows/ci-integrante-1.yml)
+[![Calidad - Lint y auditoría (Integrante 2)](https://github.com/Reverse07/EmpresaCeramica/actions/workflows/calidad-integrante-2.yml/badge.svg)](https://github.com/Reverse07/EmpresaCeramica/actions/workflows/calidad-integrante-2.yml)
+[![Docker - Imagen y Compose (Integrante 3)](https://github.com/Reverse07/EmpresaCeramica/actions/workflows/docker-integrante-3.yml/badge.svg)](https://github.com/Reverse07/EmpresaCeramica/actions/workflows/docker-integrante-3.yml)
+![Node.js](https://img.shields.io/badge/Node.js-20%20%7C%2022-339933?logo=node.js&logoColor=white)
+![Express](https://img.shields.io/badge/Express-4.x-000000?logo=express&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1?logo=postgresql&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![Kubernetes](https://img.shields.io/badge/Kubernetes-Ready-326CE5?logo=kubernetes&logoColor=white)
+[![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-c46d4e.svg)](LICENSE)
+
 Proyecto final grupal del curso **Herramientas de Desarrollo** de la Universidad Tecnológica del Perú. Ludier es una tienda ficticia de cerámica artesanal de Barranco, Lima. La aplicación ofrece catálogo, filtros, búsqueda sin tildes, orden por precio, ficha de producto y carrito. La instalación con Docker Compose también permite registrar pedidos y consultar o actualizar su estado desde el panel de administración.
 
 | Integrante | Aporte principal |
@@ -7,6 +17,58 @@ Proyecto final grupal del curso **Herramientas de Desarrollo** de la Universidad
 | [Reverse07](https://github.com/Reverse07) | Tienda, carrito, administración y pruebas HTTP |
 | [JhonEscriba3](https://github.com/JhonEscriba3) | Validación, cobertura y calidad de código |
 | [RibauAlexander](https://github.com/RibauAlexander) | Docker, Compose, PostgreSQL e infraestructura |
+
+## Vista previa de la aplicación
+
+| Tienda pública | Ficha y carrito | Panel de administración |
+| :---: | :---: | :---: |
+| ![Tienda Ludier](docs/capturas/tienda-final.png) | ![Detalle y carrito](docs/capturas/detalle-carrito.png) | ![Panel administrativo](docs/capturas/panel-admin.png) |
+
+## Arquitectura por capas
+
+```mermaid
+flowchart LR
+    Cliente["Navegador<br/>Tienda + Panel /admin"] --> Express["API REST Express<br/>Rutas + Middlewares"]
+    Express --> Memoria["Almacén en Memoria<br/>(Demo / Render / Pruebas)"]
+    Express --> Postgres["Adaptador PostgreSQL<br/>(src/data/postgres.js)"]
+    Postgres --> DB[("PostgreSQL 16<br/>Volumen db_data")]
+```
+
+Consulta el detalle completo (diagramas de secuencia, modelo ER y capas de despliegue) en [docs/arquitectura.md](docs/arquitectura.md).
+
+<details>
+<summary><strong>Estructura del repositorio</strong> (clic para desplegar)</summary>
+
+```text
+EmpresaCeramica/
+├── .github/
+│   ├── ISSUE_TEMPLATE/          # Plantillas de tareas, bugs y mejoras
+│   ├── workflows/               # 3 pipelines CI/CD (Node 20/22, ESLint/Audit, Docker)
+│   ├── CODEOWNERS
+│   └── pull_request_template.md
+├── docker/init-db/              # Script SQL inicial de categorías y productos
+├── docs/                        # API, arquitectura, calidad, despliegue y capturas
+├── k8s/                         # Deployment y Service ClusterIP para Kubernetes
+├── src/
+│   ├── data/                    # Catálogo base + adaptadores memoria y PostgreSQL
+│   ├── middleware/              # logger, conErrores y errorHandler
+│   ├── public/                  # Tienda Ludier, panel admin, CSS, JS y SVG
+│   ├── routes/                  # Routers de productos y categorías
+│   ├── app.js                   # Configuración Express, validación y rutas
+│   └── server.js                # Punto de entrada HTTP y conexión DB
+├── test/                        # Pruebas unitarias, HTTP e integración PostgreSQL
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── Dockerfile
+├── LICENSE
+├── Makefile
+├── SECURITY.md
+├── docker-compose.yml
+├── docker-compose.dev.yml
+└── render.yaml
+```
+
+</details>
 
 ## Probar la tienda
 
@@ -47,3 +109,11 @@ Abre [la tienda local](http://localhost:3000/) o el [panel local](http://localho
 1. Buscar una pieza sin tildes, ordenar por precio, abrir la ficha y añadirla al carrito.
 2. Registrar un pedido ficticio en Compose y mostrar su estado en administración. Reiniciar la aplicación y comprobar su persistencia.
 3. Mostrar el issue, los PR, la resolución del conflicto y los checks. Terminar con el release y el despliegue del mismo commit.
+
+## Documentación adicional
+
+- [Arquitectura y diagramas Mermaid](docs/arquitectura.md)
+- [Referencia completa de la API](docs/api.md)
+- [Plan de calidad y pruebas](docs/calidad.md)
+- [Guía de Docker, Kubernetes y Render](docs/despliegue-docker.md)
+- [Historial de cambios (Changelog)](CHANGELOG.md) · [Política de seguridad](SECURITY.md) · [Licencia MIT](LICENSE)
