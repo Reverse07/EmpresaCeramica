@@ -426,3 +426,10 @@ test('GET /api/productos rechaza identificadores no enteros o no positivos', asy
     assert.equal((await fetch(`${base}/api/productos/${id}`)).status, 400);
   }
 });
+
+test('GET /api/configuracion responde con soloCatalogo false en modo normal', async () => {
+  const res = await fetch(`${base}/api/configuracion`);
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.equal(data.soloCatalogo, false);
+});
