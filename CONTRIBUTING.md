@@ -66,3 +66,15 @@ Publica el release asociado con cambios de la tienda, persistencia, URL pública
 ## Protección de ramas (Settings → Branches)
 
 Para `main` y `develop`: exigir Pull Request, 1 aprobación como mínimo, que pasen los checks de los 3 workflows, y bloquear push directo y force push.
+
+## Checklist de calidad antes de abrir un PR
+
+Antes de solicitar revisión, el autor del PR debe verificar:
+
+- [ ] `npm test` pasa sin errores en Node 20 y 22
+- [ ] `npm run lint` no reporta errores ni advertencias
+- [ ] Los nuevos cambios tienen pruebas o están documentados
+- [ ] El mensaje de commit sigue el formato Conventional Commits
+- [ ] El PR describe claramente qué cambia y por qué
+
+> Este checklist es responsabilidad del equipo de QA liderado por [JhonEscriba3](https://github.com/JhonEscriba3).
