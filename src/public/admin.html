@@ -87,9 +87,17 @@
               Crea, edita o elimina piezas del catálogo disponible en la tienda.
             </p>
           </div>
-          <button id="btn-nuevo-producto" class="btn btn-primary">
-            + Nueva Pieza
-          </button>
+          <div class="admin-toolbar-controls">
+            <input type="search" id="admin-product-search" class="admin-search-input" placeholder="Buscar pieza o acabado..." aria-label="Buscar producto en administración">
+            <select id="admin-product-category-filter" class="status-select" aria-label="Filtrar por categoría">
+              <option value="todas">Todas las categorías</option>
+              <option value="vajilla">Vajilla</option>
+              <option value="decoración">Decoración</option>
+            </select>
+            <button id="btn-nuevo-producto" class="btn btn-primary">
+              + Nueva Pieza
+            </button>
+          </div>
         </div>
 
         <div class="table-container">
@@ -132,6 +140,10 @@
             <div class="stat-card-title">Entregados</div>
             <div id="stat-done-orders" class="stat-card-value">0</div>
           </div>
+          <div class="stat-card stat-revenue">
+            <div class="stat-card-title">Ingresos Totales</div>
+            <div id="stat-total-revenue" class="stat-card-value">S/ 0.00</div>
+          </div>
         </div>
 
         <div class="section-toolbar">
@@ -142,12 +154,15 @@
             </p>
           </div>
 
-          <!-- Filtros de estado -->
-          <div class="filter-categories" style="gap: 0.4rem;">
-            <button class="filter-btn order-filter-btn active" data-status="todos">Todos</button>
-            <button class="filter-btn order-filter-btn" data-status="pendiente">Pendientes</button>
-            <button class="filter-btn order-filter-btn" data-status="en preparación">En preparación</button>
-            <button class="filter-btn order-filter-btn" data-status="entregado">Entregados</button>
+          <div class="admin-toolbar-controls">
+            <input type="search" id="admin-order-search" class="admin-search-input" placeholder="Buscar PED- o cliente..." aria-label="Buscar pedido">
+            <!-- Filtros de estado -->
+            <div class="filter-categories" style="gap: 0.4rem;">
+              <button class="filter-btn order-filter-btn active" data-status="todos">Todos</button>
+              <button class="filter-btn order-filter-btn" data-status="pendiente">Pendientes</button>
+              <button class="filter-btn order-filter-btn" data-status="en preparación">En preparación</button>
+              <button class="filter-btn order-filter-btn" data-status="entregado">Entregados</button>
+            </div>
           </div>
         </div>
 
@@ -182,6 +197,16 @@
       <h3 id="admin-product-modal-title" style="font-size: 1.8rem; margin-bottom: 1.25rem;">
         Crear Producto Cerámico
       </h3>
+
+      <div class="admin-preview-card" aria-live="polite">
+        <div id="admin-svg-preview-box" class="admin-preview-svg"></div>
+        <div class="admin-preview-meta">
+          <span class="admin-preview-kicker">Vista previa en tiempo real</span>
+          <strong id="admin-preview-name">Nueva pieza artesanal</strong>
+          <span id="admin-preview-price">S/ 0.00</span>
+          <em id="admin-preview-finish">Esmalte artesanal</em>
+        </div>
+      </div>
 
       <form id="admin-product-form">
         <input type="hidden" id="form-product-id">

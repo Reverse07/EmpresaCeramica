@@ -11,6 +11,9 @@
     pedidos: [],
     tabActual: 'productos',
     filtroEstadoPedido: 'todos',
+    filtroBusquedaProducto: '',
+    filtroCategoriaProducto: 'todas',
+    filtroBusquedaPedido: '',
     productoEnEdicion: null,
   };
 
@@ -26,15 +29,23 @@
     tabProductos: document.getElementById('tab-productos-view'),
     tabPedidos: document.getElementById('tab-pedidos-view'),
     btnNuevoProducto: document.getElementById('btn-nuevo-producto'),
+    productSearchInput: document.getElementById('admin-product-search'),
+    productCategoryFilter: document.getElementById('admin-product-category-filter'),
     productsTableBody: document.getElementById('products-table-body'),
     productsBadgeCount: document.getElementById('products-badge-count'),
     ordersTableBody: document.getElementById('orders-table-body'),
     ordersBadgeCount: document.getElementById('orders-badge-count'),
+    orderSearchInput: document.getElementById('admin-order-search'),
     statTotalOrders: document.getElementById('stat-total-orders'),
     statPendingOrders: document.getElementById('stat-pending-orders'),
     statPrepOrders: document.getElementById('stat-prep-orders'),
     statDoneOrders: document.getElementById('stat-done-orders'),
+    statTotalRevenue: document.getElementById('stat-total-revenue'),
     orderFilterBtns: document.querySelectorAll('.order-filter-btn'),
+    svgPreviewBox: document.getElementById('admin-svg-preview-box'),
+    previewName: document.getElementById('admin-preview-name'),
+    previewPrice: document.getElementById('admin-preview-price'),
+    previewFinish: document.getElementById('admin-preview-finish'),
     productModalOverlay: document.getElementById('admin-product-modal-overlay'),
     productModalClose: document.getElementById('admin-product-modal-close'),
     productModalTitle: document.getElementById('admin-product-modal-title'),
@@ -195,13 +206,22 @@
     }
     if (!elements.productsTableBody) return;
 
-    if (state.productos.length === 0) {
-      elements.productsTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 2rem;">No hay productos registrados en el catálogo.</td></tr>';
+    const consulta = state.filtroBusquedaProducto.trim().toLowerCase();
+    const categoriaFiltro = state.filtroCategoriaProducto;
+    const productosFiltrados = state.productos.filter(function (p) {
+      const coincideCat = categoriaFiltro === 'todas' || (p.categoria || '').toLowerCase() === categoriaFiltro;
+      const texto = [p.nombre, p.descripcion, p.acabado, p.categoria].join(' ').toLowerCase();
+      const coincideTexto = !consulta || texto.includes(consulta);
+      return coincideCat && coincideTexto;
+    });
+
+    if (productosFiltrados.length === 0) {
+      elements.productsTableBody.innerHTML = '<tr><td colspan="7" style="text-align:center; padding: 2rem; color: var(--c-muted);">No hay piezas que coincidan con el filtro actual.</td></tr>';
       return;
     }
 
     let html = '';
-    state.productos.forEach(function (p) {
+    productosFiltrados.forEach(function (p) {
       const svgThumb = window.LudierSVGs
         ? window.LudierSVGs.obtenerSvgCeramica(p.tipoSvg, p.colorEsmalte, p.nombre)
         : '';
@@ -240,17 +260,22 @@
     const pendientes = state.pedidos.filter(function (p) { return p.estado === 'pendiente'; }).length;
     const preparacion = state.pedidos.filter(function (p) { return p.estado === 'en preparación'; }).length;
     const entregados = state.pedidos.filter(function (p) { return p.estado === 'entregado'; }).length;
+    const ingresos = state.pedidos.reduce(function (acc, p) { return acc + Number(p.total || 0); }, 0);
 
     if (elements.statTotalOrders) elements.statTotalOrders.textContent = total;
     if (elements.statPendingOrders) elements.statPendingOrders.textContent = pendientes;
     if (elements.statPrepOrders) elements.statPrepOrders.textContent = preparacion;
     if (elements.statDoneOrders) elements.statDoneOrders.textContent = entregados;
+    if (elements.statTotalRevenue) elements.statTotalRevenue.textContent = formatoSoles(ingresos);
 
     if (!elements.ordersTableBody) return;
 
+    const consulta = state.filtroBusquedaPedido.trim().toLowerCase();
     const pedidosFiltrados = state.pedidos.filter(function (p) {
-      if (state.filtroEstadoPedido === 'todos') return true;
-      return p.estado === state.filtroEstadoPedido;
+      const coincideEstado = state.filtroEstadoPedido === 'todos' || p.estado === state.filtroEstadoPedido;
+      const texto = [p.id, p.cliente && p.cliente.nombre, p.cliente && p.cliente.direccion].join(' ').toLowerCase();
+      const coincideTexto = !consulta || texto.includes(consulta);
+      return coincideEstado && coincideTexto;
     });
 
     if (pedidosFiltrados.length === 0) {
@@ -325,6 +350,21 @@
     }
   }
 
+  function actualizarVistaPreviaProducto() {
+    const tipoSvg = elements.formTipoSvg ? elements.formTipoSvg.value : 'taza';
+    const color = (elements.formColorHex ? elements.formColorHex.value : '#c4704f').trim();
+    const nombre = (elements.formNombre ? elements.formNombre.value : '').trim() || 'Nueva pieza artesanal';
+    const precio = parseFloat(elements.formPrecio ? elements.formPrecio.value : '0');
+    const acabado = (elements.formAcabado ? elements.formAcabado.value : '').trim() || 'Esmalte artesanal';
+
+    if (elements.svgPreviewBox && window.LudierSVGs) {
+      elements.svgPreviewBox.innerHTML = window.LudierSVGs.obtenerSvgCeramica(tipoSvg, color, nombre);
+    }
+    if (elements.previewName) elements.previewName.textContent = nombre;
+    if (elements.previewPrice) elements.previewPrice.textContent = formatoSoles(Number.isFinite(precio) && precio > 0 ? precio : 0);
+    if (elements.previewFinish) elements.previewFinish.textContent = acabado;
+  }
+
   function abrirModalProducto(producto) {
     state.productoEnEdicion = producto || null;
 
@@ -358,6 +398,7 @@
     if (elements.productModalOverlay) {
       elements.productModalOverlay.classList.add('active');
     }
+    actualizarVistaPreviaProducto();
   }
 
   function cerrarModalProducto() {
@@ -560,15 +601,43 @@
       elements.productForm.addEventListener('submit', guardarProducto);
     }
 
-    // Sincronización de color picker
+    // Búsqueda y filtro en catálogo y pedidos
+    if (elements.productSearchInput) {
+      elements.productSearchInput.addEventListener('input', function (e) {
+        state.filtroBusquedaProducto = e.target.value;
+        renderizarProductos();
+      });
+    }
+    if (elements.productCategoryFilter) {
+      elements.productCategoryFilter.addEventListener('change', function (e) {
+        state.filtroCategoriaProducto = e.target.value;
+        renderizarProductos();
+      });
+    }
+    if (elements.orderSearchInput) {
+      elements.orderSearchInput.addEventListener('input', function (e) {
+        state.filtroBusquedaPedido = e.target.value;
+        renderizarPedidos();
+      });
+    }
+
+    // Sincronización de color picker y vista previa en tiempo real
     if (elements.formColorEsmalte && elements.formColorHex) {
       elements.formColorEsmalte.addEventListener('input', function (e) {
         elements.formColorHex.value = e.target.value;
+        actualizarVistaPreviaProducto();
       });
       elements.formColorHex.addEventListener('input', function (e) {
         elements.formColorEsmalte.value = e.target.value;
+        actualizarVistaPreviaProducto();
       });
     }
+    [elements.formNombre, elements.formPrecio, elements.formTipoSvg, elements.formAcabado].forEach(function (campo) {
+      if (campo) {
+        campo.addEventListener('input', actualizarVistaPreviaProducto);
+        campo.addEventListener('change', actualizarVistaPreviaProducto);
+      }
+    });
 
     // Paleta de presets de colores
     const colorPresets = document.querySelectorAll('.color-preset');
@@ -577,6 +646,7 @@
         const c = preset.getAttribute('data-color');
         if (elements.formColorEsmalte) elements.formColorEsmalte.value = c;
         if (elements.formColorHex) elements.formColorHex.value = c;
+        actualizarVistaPreviaProducto();
       });
     });
 
