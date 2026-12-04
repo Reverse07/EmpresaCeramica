@@ -19,7 +19,7 @@ Proyecto final grupal del curso **Herramientas de Desarrollo** de la Universidad
 | Integrante | Aporte principal |
 | --- | --- |
 | [Reverse07](https://github.com/Reverse07) | Tienda, carrito, administración y pruebas HTTP |
-| [JhonEscriba3](https://github.com/JhonEscriba3) | Validación, cobertura y calidad de código |
+| [JhonEscriba3](https://github.com/JhonEscriba3) | Validación, cobertura, calidad de código y QA |
 | [RibauAlexander](https://github.com/RibauAlexander) | Docker, Compose, PostgreSQL e infraestructura |
 
 ## ✨ Características Destacadas
