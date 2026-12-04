@@ -20,6 +20,7 @@
     tokenInput: document.getElementById('admin-token-input'),
     loginBtn: document.getElementById('admin-login-btn'),
     logoutBtn: document.getElementById('admin-logout-btn'),
+    sessionTokenIndicator: document.getElementById('session-token-indicator'),
     sessionTokenSpan: document.getElementById('session-token-display'),
     tabBtns: document.querySelectorAll('.admin-tab-btn'),
     tabProductos: document.getElementById('tab-productos-view'),
@@ -48,6 +49,7 @@
     formDimensiones: document.getElementById('form-dimensiones'),
     formAcabado: document.getElementById('form-acabado'),
     formDescripcion: document.getElementById('form-descripcion'),
+    formCancelBtn: document.getElementById('admin-form-cancel-btn'),
     formSubmitBtn: document.getElementById('admin-form-submit-btn'),
     toastContainer: document.getElementById('toast-container'),
   };
@@ -134,6 +136,7 @@
   function activarVistaAdmin() {
     if (elements.authContainer) elements.authContainer.style.display = 'none';
     if (elements.appContainer) elements.appContainer.style.display = 'block';
+    if (elements.sessionTokenIndicator) elements.sessionTokenIndicator.classList.add('active');
     if (elements.sessionTokenSpan) {
       elements.sessionTokenSpan.textContent = 'Token activo (' + state.token.substring(0, 8) + '•••)';
     }
@@ -148,6 +151,8 @@
     }
     if (elements.authContainer) elements.authContainer.style.display = 'block';
     if (elements.appContainer) elements.appContainer.style.display = 'none';
+    if (elements.sessionTokenIndicator) elements.sessionTokenIndicator.classList.remove('active');
+    if (elements.sessionTokenSpan) elements.sessionTokenSpan.textContent = 'Sin autenticar';
     if (elements.tokenInput) elements.tokenInput.value = '';
     mostrarToast('Sesión cerrada correctamente');
   }
@@ -476,8 +481,12 @@
     // Pestañas
     elements.tabBtns.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        elements.tabBtns.forEach(function (b) { b.classList.remove('active'); });
+        elements.tabBtns.forEach(function (b) {
+          b.classList.remove('active');
+          b.setAttribute('aria-selected', 'false');
+        });
         btn.classList.add('active');
+        btn.setAttribute('aria-selected', 'true');
         state.tabActual = btn.getAttribute('data-tab');
 
         if (state.tabActual === 'productos') {
@@ -536,6 +545,9 @@
     }
     if (elements.productModalClose) {
       elements.productModalClose.addEventListener('click', cerrarModalProducto);
+    }
+    if (elements.formCancelBtn) {
+      elements.formCancelBtn.addEventListener('click', cerrarModalProducto);
     }
     if (elements.productModalOverlay) {
       elements.productModalOverlay.addEventListener('click', function (e) {
