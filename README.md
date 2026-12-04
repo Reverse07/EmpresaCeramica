@@ -9,6 +9,10 @@
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 ![Kubernetes](https://img.shields.io/badge/Kubernetes-Ready-326CE5?logo=kubernetes&logoColor=white)
 [![Licencia: MIT](https://img.shields.io/badge/Licencia-MIT-c46d4e.svg)](LICENSE)
+![Código de Conducta](https://img.shields.io/badge/Contributor%20Covenant-2.1-4baaaa.svg)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
+![Mantenimiento](https://img.shields.io/badge/Maintained%3F-yes-green.svg)
+![Estado](https://img.shields.io/badge/Status-Active-success)
 
 Proyecto final grupal del curso **Herramientas de Desarrollo** de la Universidad Tecnológica del Perú. Ludier es una tienda ficticia de cerámica artesanal de Barranco, Lima. La aplicación ofrece catálogo, filtros, búsqueda sin tildes, orden por precio, ficha de producto y carrito. La instalación con Docker Compose también permite registrar pedidos y consultar o actualizar su estado desde el panel de administración.
 
@@ -17,6 +21,21 @@ Proyecto final grupal del curso **Herramientas de Desarrollo** de la Universidad
 | [Reverse07](https://github.com/Reverse07) | Tienda, carrito, administración y pruebas HTTP |
 | [JhonEscriba3](https://github.com/JhonEscriba3) | Validación, cobertura y calidad de código |
 | [RibauAlexander](https://github.com/RibauAlexander) | Docker, Compose, PostgreSQL e infraestructura |
+
+## ✨ Características Destacadas
+
+| Característica | Descripción |
+| --- | --- |
+| 🛒 **Carrito inteligente** | Persiste entre sesiones con `localStorage`, contador animado y cajón slide-over |
+| 🔍 **Búsqueda avanzada** | Normalización de tildes, búsqueda en tiempo real por nombre, acabado y descripción |
+| 🎨 **SVGs generativos** | 9 formas cerámicas únicas renderizadas en SVG con colores de esmalte dinámicos |
+| 📦 **Panel admin completo** | CRUD de productos con vista previa en tiempo real + gestión de pedidos con métricas |
+| 🗄️ **Dual storage** | Adaptador intercambiable: memoria (dev/test) y PostgreSQL (producción) |
+| 🛡️ **Seguridad** | Token con `crypto.timingSafeEqual`, validaciones estrictas y sanitización de inputs |
+| 🧪 **Tests sólidos** | 5 suites de pruebas: HTTP, productos, categorías, validaciones e integración Postgres |
+| 🐳 **Infra completa** | Docker multi-stage, Compose con volúmenes, Kubernetes, Render y 3 pipelines CI/CD |
+| 📱 **Responsive** | Diseño adaptable con menú hamburguesa, grilla fluida y modal adaptativo |
+| ♿ **Accesible** | ARIA labels, roles semánticos, navegación por teclado y skip-link |
 
 ## Vista previa de la aplicación
 
@@ -110,10 +129,43 @@ Abre [la tienda local](http://localhost:3000/) o el [panel local](http://localho
 2. Registrar un pedido ficticio en Compose y mostrar su estado en administración. Reiniciar la aplicación y comprobar su persistencia.
 3. Mostrar el issue, los PR, la resolución del conflicto y los checks. Terminar con el release y el despliegue del mismo commit.
 
-## Documentación adicional
+## 📚 Documentación adicional
 
-- [Arquitectura y diagramas Mermaid](docs/arquitectura.md)
-- [Referencia completa de la API](docs/api.md)
-- [Plan de calidad y pruebas](docs/calidad.md)
-- [Guía de Docker, Kubernetes y Render](docs/despliegue-docker.md)
-- [Historial de cambios (Changelog)](CHANGELOG.md) · [Política de seguridad](SECURITY.md) · [Licencia MIT](LICENSE)
+| Documento | Descripción |
+| --- | --- |
+| 🏗️ [Arquitectura](docs/arquitectura.md) | Diagramas Mermaid de capas, secuencia y modelo ER |
+| 📡 [API Reference](docs/api.md) | Endpoints, parámetros, respuestas y ejemplos |
+| ✅ [Plan de Calidad](docs/calidad.md) | Estrategia de testing, cobertura y métricas |
+| 🐳 [Despliegue](docs/despliegue-docker.md) | Docker, Compose, Kubernetes y Render |
+| 📝 [Changelog](CHANGELOG.md) | Historial completo de cambios versionados |
+| 🛡️ [Security](SECURITY.md) | Política de seguridad y reporte de vulnerabilidades |
+| 🤝 [Contributing](CONTRIBUTING.md) | Guía de contribución y flujo de trabajo |
+| 👥 [Contributors](CONTRIBUTORS.md) | Información detallada del equipo de desarrollo |
+| 📜 [Code of Conduct](CODE_OF_CONDUCT.md) | Estándares de comportamiento y ética |
+| 🗺️ [Roadmap](ROADMAP.md) | Funcionalidades planificadas y visión futura |
+| ⚖️ [License](LICENSE) | Licencia MIT del proyecto |
+
+## 🛠️ Stack Tecnológico
+
+<div align="center">
+
+| Categoría | Tecnología |
+|-----------|-----------|
+| **Backend** | Node.js 20/22 · Express 4.x · JavaScript ES6+ |
+| **Base de Datos** | PostgreSQL 16 · pg driver · Adaptador dual (memoria/SQL) |
+| **Frontend** | HTML5 · CSS3 (Custom Properties) · Vanilla JavaScript |
+| **Testing** | Node Test Runner · Supertest · Cobertura HTTP |
+| **Calidad** | ESLint 9 · npm audit · EditorConfig |
+| **DevOps** | Docker Multi-stage · Docker Compose · Kubernetes |
+| **CI/CD** | GitHub Actions (3 workflows) · Render Blueprint |
+| **Monitoreo** | Healthcheck endpoint · Logging middleware |
+
+</div>
+
+## 🎯 Casos de Uso Principales
+
+1. **Cliente busca y compra:** Busca "taza terracota" → Filtra por precio → Añade al carrito → Completa pedido
+2. **Admin gestiona catálogo:** Crea producto con vista previa SVG → Edita precio → Elimina producto obsoleto
+3. **Admin procesa pedidos:** Consulta pedidos pendientes → Actualiza estado a "en preparación" → Marca como entregado
+4. **Desarrollo local:** Clona repo → `npm ci && npm test` → `docker compose up` → Accede a http://localhost:3000
+5. **Despliegue producción:** Push a main → GitHub Actions valida → Render despliega automáticamente
