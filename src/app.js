@@ -1,6 +1,7 @@
 'use strict';
 
 const path = require('node:path');
+const crypto = require('node:crypto');
 const express = require('express');
 
 const { productos, pedidos } = require('./data/productos');
@@ -10,6 +11,15 @@ const { crearRouterCategorias } = require('./routes/categorias');
 const { logger } = require('./middleware/logger');
 const { errorHandler } = require('./middleware/errorHandler');
 const { conErrores } = require('./middleware/conErrores');
+
+function tokensCoinciden(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length === 0 || b.length === 0) {
+    return false;
+  }
+  const bufA = Buffer.from(a, 'utf8');
+  const bufB = Buffer.from(b, 'utf8');
+  return bufA.length === bufB.length && crypto.timingSafeEqual(bufA, bufB);
+}
 
 function verificarAdmin(req, res, next) {
   const tokenConfigurado = process.env.ADMIN_TOKEN;
@@ -21,7 +31,7 @@ function verificarAdmin(req, res, next) {
     tokenRecibido = authHeader.slice(7).trim();
   }
 
-  if (!tokenRecibido || tokenRecibido !== tokenConfigurado) {
+  if (!tokensCoinciden(tokenRecibido, tokenConfigurado)) {
     return res.status(401).json({ error: 'Token de administrador inválido o ausente' });
   }
 
@@ -38,7 +48,7 @@ function crearApp(almacen = crearAlmacenMemoria()) {
   if (process.env.LOG_LEVEL) {
     app.use(logger);
   }
-  app.use(express.json());
+  app.use(express.json({ limit: '100kb' }));
 
   app.get('/api/configuracion', (_req, res) => {
     res.json({ soloCatalogo });
@@ -120,6 +130,9 @@ function crearApp(almacen = crearAlmacenMemoria()) {
   // Editar producto (solo admin)
   app.put('/api/productos/:id', verificarAdmin, conErrores(async (req, res) => {
     const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'El id debe ser un número entero positivo' });
+    }
     if (!await almacen.obtenerProducto(id)) {
       return res.status(404).json({ error: 'Producto no encontrado' });
     }
@@ -163,6 +176,9 @@ function crearApp(almacen = crearAlmacenMemoria()) {
   // Eliminar producto (solo admin)
   app.delete('/api/productos/:id', verificarAdmin, conErrores(async (req, res) => {
     const id = Number(req.params.id);
+    if (!Number.isSafeInteger(id) || id <= 0) {
+      return res.status(400).json({ error: 'El id debe ser un número entero positivo' });
+    }
     const eliminado = await almacen.eliminarProducto(id);
     if (!eliminado) {
       return res.status(404).json({ error: 'Producto no encontrado' });

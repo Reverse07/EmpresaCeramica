@@ -42,7 +42,7 @@ function crearAlmacenMemoria() {
     },
     actualizarPedido(id, estado) {
       const pedido = pedidos.find((item) => item.id === id);
-      return Object.assign(pedido, { estado });
+      return pedido && Object.assign(pedido, { estado });
     },
   };
 }
