@@ -164,3 +164,12 @@ Tus ideas son importantes. Si tienes sugerencias para el roadmap:
 **Próxima revisión:** Marzo 2027
 
 Este roadmap es un documento vivo que se actualiza trimestralmente basándose en el feedback de usuarios y las prioridades del negocio.
+
+## ✅ Mejoras de Calidad Planificadas (QA)
+
+- [ ] 🔜 Aumentar cobertura de pruebas a 90%+ en rutas críticas
+- [ ] 🔜 Agregar pruebas de carga con `autocannon` o `k6`
+- [ ] 🔜 Implementar reporte de cobertura HTML con `c8`
+- [ ] 🔜 Integrar análisis estático de seguridad con `njsscan`
+
+> Sección mantenida por [JhonEscriba3](https://github.com/JhonEscriba3) — QA Engineer.
