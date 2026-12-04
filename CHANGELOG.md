@@ -2,6 +2,16 @@
 
 Todos los cambios notables del proyecto se documentan en este archivo siguiendo [Keep a Changelog](https://keepachangelog.com/es-ES/1.0.0/) y [Versionado Semántico](https://semver.org/lang/es/).
 
+## [1.2.1] - 2026-12-04 (Revisión de Calidad QA)
+
+### Revisado por QA
+- 🧪 Verificación completa de la suite de pruebas en Node 20 y 22
+- 🔍 Revisión de cobertura en `test/validaciones.test.js` y `test/app.test.js`
+- 📋 Confirmación de que todos los criterios de aceptación del plan de calidad se cumplen
+- ✅ Sin errores en ESLint ni advertencias de auditoría de dependencias
+
+---
+
 ## [1.2.0] - 2026-12-04 (Mejoras de Presentación Final)
 
 ### Agregado
