@@ -122,3 +122,11 @@ sequenceDiagram
 | **Desarrollo / Pruebas** | `ADMIN_TOKEN` | Memoria (`src/data/memoria.js`) | Tienda + API completa + `/admin` |
 | **Docker Compose local** | `PGHOST`, `PGUSER`, `PGPASSWORD`, `PGDATABASE`, `ADMIN_TOKEN` | PostgreSQL 16 (`src/data/postgres.js`) | Tienda + API completa + `/admin` |
 | **Demo pública (Render)** | `PUBLIC_CATALOG_ONLY=true` | Memoria (`src/data/memoria.js`) | Solo lectura (`/` y `GET /api/productos`, `GET /api/categorias`, `/health`) |
+
+## 6. Responsabilidades por integrante
+
+| Integrante | Capa principal |
+|------------|---------------|
+| [Reverse07](https://github.com/Reverse07) | Presentación, API REST, rutas y middlewares |
+| [JhonEscriba3](https://github.com/JhonEscriba3) | Calidad, pruebas, validaciones y pipeline CI |
+| [RibauAlexander](https://github.com/RibauAlexander) | Persistencia, infraestructura Docker y Kubernetes |
