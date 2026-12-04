@@ -3,6 +3,22 @@
 
   const escapar = window.LudierSVGs.escapeXml;
 
+  // Los identificadores de la colección se conservan en memoria y en PostgreSQL.
+  const fotosColeccion = new Map([
+    [1, 'taza-terracota'],
+    [2, 'plato-oliva'],
+    [3, 'macetero-terracota'],
+    [4, 'jarron-arena'],
+    [5, 'cuenco-cobalto'],
+    [6, 'tetera-negra'],
+    [7, 'florero-crema'],
+    [8, 'jarra-salvia'],
+    [9, 'macetero-colgante'],
+    [10, 'sahumador-negro'],
+    [11, 'pocillos-duo'],
+    [12, 'plato-engobe'],
+  ]);
+
   // Clave de almacenamiento local para el carrito
   const CART_STORAGE_KEY = 'ludier_carrito';
 
@@ -52,6 +68,17 @@
   // Formateador de moneda en Soles
   function formatoSoles(monto) {
     return 'S/ ' + Number(monto).toFixed(2);
+  }
+
+  function renderizarImagen(producto, esDetalle = false) {
+    const foto = fotosColeccion.get(producto.id);
+    if (!foto) {
+      return window.LudierSVGs.obtenerSvgCeramica(producto.tipoSvg, producto.colorEsmalte, producto.nombre);
+    }
+
+    const alt = esDetalle ? escapar(producto.nombre) : '';
+    const carga = esDetalle ? 'eager' : 'lazy';
+    return `<img class="product-photo" src="/images/productos/${foto}.webp" alt="${alt}" width="768" height="768" loading="${carga}" decoding="async">`;
   }
 
   // Notificaciones flotantes
@@ -204,14 +231,11 @@
 
     let html = '';
     state.carrito.forEach(function (item) {
-      const svgThumb = window.LudierSVGs
-        ? window.LudierSVGs.obtenerSvgCeramica(item.tipoSvg, item.colorEsmalte, item.nombre)
-        : '';
       const subtotalItem = item.precio * item.cantidad;
 
       html += [
         '<div class="cart-item">',
-        '  <div class="cart-item-thumb">' + svgThumb + '</div>',
+        '  <div class="cart-item-thumb">' + renderizarImagen(item) + '</div>',
         '  <div class="cart-item-info">',
         '    <h4 class="cart-item-title">' + escapar(item.nombre) + '</h4>',
         '    <div class="cart-item-price">' + formatoSoles(item.precio) + ' c/u</div>',
@@ -312,15 +336,11 @@
 
     let html = '';
     productosFiltrados.forEach(function (prod) {
-      const svgIlustracion = window.LudierSVGs
-        ? window.LudierSVGs.obtenerSvgCeramica(prod.tipoSvg, prod.colorEsmalte, prod.nombre)
-        : '';
-
       html += [
         '<article class="product-card" data-category="' + escapar(normalizar(prod.categoria)) + '" data-id="' + escapar(prod.id) + '">',
         '  <div class="product-visual-wrap" data-action="view-detail" data-id="' + escapar(prod.id) + '" title="Ver detalle de ' + escapar(prod.nombre) + '">',
         '    <span class="card-category-badge">' + escapar(prod.categoria) + '</span>',
-        '    ' + svgIlustracion,
+        '    ' + renderizarImagen(prod),
         '  </div>',
         '  <div class="product-info">',
         '    <h3 class="product-title" data-action="view-detail" data-id="' + escapar(prod.id) + '">' + escapar(prod.nombre) + '</h3>',
@@ -360,15 +380,10 @@
 
     state.productoSeleccionado = prod;
 
-    const svgDetalle = window.LudierSVGs
-      ? window.LudierSVGs.obtenerSvgCeramica(prod.tipoSvg, prod.colorEsmalte, prod.nombre)
-      : '';
-
     const contenidoModal = [
       '<div class="modal-product-layout">',
       '  <div class="modal-product-visual">',
-      '    ' + svgDetalle,
-      '    <span style="font-size: 0.8rem; color: var(--c-muted); margin-top: 1rem;">Ilustración vectorial original de la pieza</span>',
+      '    ' + renderizarImagen(prod, true),
       '  </div>',
       '  <div class="modal-product-details">',
       '    <span class="modal-product-category">' + escapar(prod.categoria) + '</span>',
