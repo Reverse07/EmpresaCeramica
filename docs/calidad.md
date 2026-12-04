@@ -22,6 +22,12 @@ Las pruebas de `test/categorias.test.js` cubren la consulta de categorías. `tes
 - El linter no debe reportar errores (`npm run lint`).
 - La ruta `/health` debe responder `{ estado: "ok" }` con HTTP 200.
 - Cada producto debe tener `id`, `nombre`, `categoria` y `precio` válidos.
+- Los valores de `precio` y `stock` deben ser números positivos mayores a cero.
+- Los campos de texto (`nombre`, `descripcion`) no deben aceptar cadenas vacías ni solo espacios.
+
+## Responsable de Calidad
+
+Este plan es mantenido por **[JhonEscriba3](https://github.com/JhonEscriba3)** como parte del rol de QA del equipo. Cualquier cambio en los criterios de aceptación debe pasar por revisión del responsable antes de mergear a `main`.
 
 ## Ejecución local
 
