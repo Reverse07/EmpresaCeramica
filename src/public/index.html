@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ludier — Cerámica Artesanal Peruana | Taller en Lima</title>
+  <meta name="description" content="Ludier es un taller peruano de cerámica artesanal contemporánea. Piezas utilitarias y decorativas hechas a mano en gres y terracota. Envíos a todo el Perú.">
+  <meta name="keywords" content="cerámica artesanal, cerámica peruana, vajilla artesanal, decoración cerámica, gres, terracota, Lima, Barranco, hecho a mano, taller cerámica">
+  <meta name="author" content="Ludier Cerámica Artesanal">
+  <meta name="theme-color" content="#c46d4e">
+  
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://empresa-ceramica-ludier.onrender.com/">
+  <meta property="og:title" content="Ludier — Cerámica Artesanal Peruana | Taller en Lima">
+  <meta property="og:description" content="Descubre nuestra colección de cerámica artesanal contemporánea. Vajilla y objetos decorativos de gres y terracota modelados a mano en nuestro taller de Barranco, Lima.">
+  <meta property="og:image" content="https://empresa-ceramica-ludier.onrender.com/images/coleccion-ludier.webp">
+  <meta property="og:image:alt" content="Colección de cerámica artesanal Ludier - Jarrón, taza y cuenco de gres">
+  <meta property="og:locale" content="es_PE">
+  <meta property="og:site_name" content="Ludier Cerámica">
+  
+  <!-- Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content="https://empresa-ceramica-ludier.onrender.com/">
+  <meta name="twitter:title" content="Ludier — Cerámica Artesanal Peruana">
+  <meta name="twitter:description" content="Vajilla y objetos decorativos de gres y terracota modelados a mano en Barranco, Lima.">
+  <meta name="twitter:image" content="https://empresa-ceramica-ludier.onrender.com/images/coleccion-ludier.webp">
+  
+  <!-- PWA -->
+  <link rel="manifest" href="/manifest.json">
+  <link rel="apple-touch-icon" href="/images/coleccion-ludier.webp">
+  
+  <!-- Icons -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='M30,35 Q28,80 50,80 Q72,80 70,35 Z' fill='%23c46d4e'/><ellipse cx='50' cy='35' rx='20' ry='6' fill='%23f4ede2'/></svg>">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico">
+  
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <a href="#contenido-principal" class="skip-link">Saltar al contenido principal</a>
+
+  <!-- Encabezado y Navegación principal -->
+  <header class="site-header" role="banner">
+    <div class="header-container">
+      <a href="/" class="brand" aria-label="Ludier Cerámica - Inicio">
+        <span class="brand-title">LUDIER</span>
+        <span class="brand-tagline">TALLER DE CERÁMICA • LIMA, PERÚ</span>
+      </a>
+
+      <nav id="primary-nav" class="nav-links" aria-label="Navegación principal">
+        <a href="#catalogo">Colección</a>
+        <a href="#taller">El Taller</a>
+        <a href="#contacto">Contacto</a>
+        <a href="/admin" style="color: var(--c-clay); font-weight: 600;">Panel Admin</a>
+      </nav>
+
+      <div class="header-actions">
+        <button id="cart-toggle-btn" class="cart-toggle-btn" aria-label="Abrir carrito de compras">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span style="font-size: 0.9rem;">Carrito</span>
+          <span id="cart-counter" class="cart-counter" aria-live="polite">0</span>
+        </button>
+        <button id="mobile-nav-toggle" class="mobile-nav-toggle" type="button" aria-label="Abrir menú de navegación" aria-expanded="false" aria-controls="primary-nav">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Contenido principal -->
+  <main id="contenido-principal" role="main">
+
+    <!-- Portada con Identidad de Marca Ludier -->
+    <section class="hero-section" aria-labelledby="hero-title">
+      <div class="hero-container">
+        <div class="hero-content">
+          <span class="hero-eyebrow">Taller artesanal &middot; Barranco, Lima</span>
+          <h1 id="hero-title" class="hero-title">
+            Cer&aacute;mica hecha<br> <em>de barro y fuego</em>
+          </h1>
+          <p class="hero-description">
+            Vajilla y objetos decorativos de gres y terracota peruana, modelados a torno y a mano en nuestro taller.
+          </p>
+          <div class="hero-actions">
+            <a href="#catalogo" class="btn btn-primary">Explorar Catálogo</a>
+            <a href="#taller" class="btn btn-secondary">Conocer el Taller</a>
+          </div>
+        </div>
+
+        <figure class="hero-visual">
+          <img src="images/coleccion-ludier.webp" alt="Jarr&oacute;n de terracota, taza de gres y cuenco verde oliva" width="1024" height="1024" fetchpriority="high">
+          <figcaption>Cer&aacute;mica de taller <span>Gres y terracota</span></figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- Banda de atributos del taller -->
+    <section class="trust-strip" aria-label="Atributos artesanales del taller">
+      <div class="trust-strip-inner">
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M8 12h8M12 8v8"></path>
+            </svg>
+          </span>
+          <div>
+            <strong>Modelado a torno</strong>
+            <span>Piezas seriadas a mano en Barranco</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2c2 3 5 5 5 10a5 5 0 0 1-10 0c0-3 2-5 3-7 0 2 1 3 2 3 0-2 0-4 0-6z"></path>
+            </svg>
+          </span>
+          <div>
+            <strong>Quema a 1240 &deg;C</strong>
+            <span>Gres vitrificado de alta resistencia</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"></path>
+            </svg>
+          </span>
+          <div>
+            <strong>Esmaltes minerales</strong>
+            <span>F&oacute;rmulas propias aptas para alimentos</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="7" width="18" height="13" rx="2"></rect>
+              <path d="M16 3v4M8 3v4M3 11h18"></path>
+            </svg>
+          </span>
+          <div>
+            <strong>Despacho protegido</strong>
+            <span>Embalaje seguro a Lima y provincias</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Catálogo de Productos con Filtros y Buscador -->
+    <section id="catalogo" class="catalog-section" aria-labelledby="catalog-heading">
+      <div class="section-header">
+        <span class="section-subtitle">Taller de Cerámica</span>
+        <h2 id="catalog-heading" class="section-title">Colección de Piezas Únicas</h2>
+        <p style="color: var(--c-muted); max-width: 540px; margin: 0 auto;">
+          Explora vajilla para tus mañanas y objetos de autor para tus espacios. Precios en soles peruanos (S/).
+        </p>
+      </div>
+
+      <!-- Barra de herramientas: Filtros + Buscador -->
+      <div class="catalog-toolbar">
+        <div class="toolbar-top">
+          <!-- Buscador -->
+          <div class="search-box">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="search-input" placeholder="Buscar por pieza, acabado o uso..." aria-label="Buscar producto">
+            <button id="search-clear" class="search-clear" aria-label="Limpiar búsqueda">&times;</button>
+          </div>
+
+          <!-- Filtro por categorías -->
+          <div class="filter-categories" id="category-filters" role="tablist" aria-label="Filtro de categorías">
+            <button class="filter-btn active" data-category="todas" aria-pressed="true">Todas las piezas</button>
+            <button class="filter-btn" data-category="vajilla" aria-pressed="false">Vajilla</button>
+            <button class="filter-btn" data-category="decoración" aria-pressed="false">Decoración</button>
+          </div>
+        </div>
+
+        <div class="catalog-status-bar">
+          <span id="catalog-count" role="status">Cargando cat&aacute;logo del taller...</span>
+          <label class="catalog-sort" for="catalog-sort">
+            Ordenar
+            <select id="catalog-sort">
+              <option value="coleccion">Colecci&oacute;n</option>
+              <option value="precio-asc">Menor precio</option>
+              <option value="precio-desc">Mayor precio</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <!-- Grilla interactiva de productos -->
+      <div id="products-grid" class="products-grid" aria-live="polite">
+        <!-- Renderizado dinámico desde store.js -->
+      </div>
+    </section>
+
+    <!-- Sección El Taller & Filosofía -->
+    <section id="taller" class="story-section" aria-labelledby="story-heading">
+      <div class="story-container">
+        <div class="story-content">
+          <span class="hero-pill" style="margin-bottom: 0.75rem;">Artesanía Peruana</span>
+          <h2 id="story-heading">La materia viva que habita tu hogar</h2>
+          <p>
+            En <strong>Ludier</strong> creemos en la belleza de lo imperfecto y lo pausado. En nuestro taller ubicado en Barranco, cada plato, taza o jarrón comienza como una porción de arcilla de canteras locales, para luego pasar por el torno, el secado natural y dos quemas al fuego.
+          </p>
+          <p>
+            Nuestros esmaltes minerales son formulados artesanalmente en el taller, inspirados en los tonos del desierto costero y los valles peruanos.
+          </p>
+          <div class="story-pillars">
+            <div class="pillar-card">
+              <h4>El Torno</h4>
+              <p>Curvas suaves modeladas con ritmo y tacto en torno de alfarero tradicional.</p>
+            </div>
+            <div class="pillar-card">
+              <h4>El Esmalte</h4>
+              <p>Pigmentos minerales formulados en taller, sin plomo y aptos para uso diario.</p>
+            </div>
+            <div class="pillar-card">
+              <h4>El Fuego</h4>
+              <p>Quema a 1240 °C para conferir máxima resistencia e impermeabilidad al gres.</p>
+            </div>
+          </div>
+        </div>
+
+        <img class="story-visual" src="/images/taller-ludier.webp" alt="Manos cubiertas de arcilla moldeando un cuenco en un torno de alfarería" width="960" height="720" loading="lazy" decoding="async">
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Detalle de Producto -->
+  <div id="product-modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Detalle del producto">
+    <div id="product-modal-card" class="modal-card">
+      <button class="modal-close-btn" id="product-modal-close" aria-label="Cerrar modal">&times;</button>
+      <!-- Contenido inyectado por store.js -->
+    </div>
+  </div>
+
+  <!-- Cajón del Carrito (Slide-over Drawer) -->
+  <div id="cart-drawer-overlay" class="cart-drawer-overlay" aria-hidden="true"></div>
+  <aside id="cart-drawer" class="cart-drawer" role="dialog" aria-modal="true" aria-label="Carrito de compras">
+    <div class="cart-header">
+      <div class="cart-header-title-group">
+        <h2>Tu Carrito</h2>
+        <span id="cart-drawer-count" class="cart-drawer-count">0</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <button id="cart-clear-btn" type="button" class="cart-clear-btn" hidden>Vaciar</button>
+        <button id="cart-close-btn" class="modal-close-btn" style="position: static;" aria-label="Cerrar carrito">&times;</button>
+      </div>
+    </div>
+
+    <div id="cart-items-list" class="cart-items-list" aria-live="polite">
+      <!-- Elementos del carrito renderizados dinámicamente -->
+    </div>
+
+    <div class="cart-footer">
+      <div class="cart-summary-line">
+        <span>Subtotal</span>
+        <span id="cart-subtotal" style="font-weight: 600;">S/ 0.00</span>
+      </div>
+      <div class="cart-summary-line" style="font-size: 0.85rem; color: var(--c-muted);">
+        <span>Coordinación de despacho</span>
+        <span>A convenir</span>
+      </div>
+      <div class="cart-summary-line cart-summary-total">
+        <span>Total</span>
+        <span id="cart-total" style="color: var(--c-clay-dark);">S/ 0.00</span>
+      </div>
+      <p id="catalog-only-message" hidden>Demostración del catálogo. Los pedidos se realizan en la instalación local.</p>
+      <button id="cart-checkout-btn" class="btn btn-primary" style="width: 100%;" disabled>
+        Completar Pedido
+      </button>
+    </div>
+  </aside>
+
+  <!-- Modal de Checkout / Formulario de Envío de Pedido -->
+  <div id="checkout-modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Finalizar compra y envío de pedido">
+    <div class="modal-card checkout-modal-card">
+      <button class="modal-close-btn" id="checkout-modal-close" aria-label="Cerrar formulario de compra">&times;</button>
+
+      <!-- Vista 1: Formulario de datos -->
+      <div id="checkout-form-view">
+        <div class="checkout-header">
+          <h2>Finalizar Pedido</h2>
+          <p>Ingresa tus datos de contacto para preparar tu paquete artesanal y coordinar el envío.</p>
+        </div>
+
+        <div id="checkout-mini-summary" class="order-mini-summary">
+          <!-- Resumen de ítems -->
+        </div>
+
+        <form id="checkout-form" novalidate>
+          <div class="form-group">
+            <label for="checkout-nombre">Nombre y Apellido <span class="required">*</span></label>
+            <input type="text" id="checkout-nombre" name="nombre" required placeholder="Ej. Camila Navarro Rivas" autocomplete="name">
+          </div>
+
+          <div class="form-group">
+            <label for="checkout-telefono">Teléfono / WhatsApp <span class="required">*</span></label>
+            <input type="tel" id="checkout-telefono" name="telefono" required placeholder="Ej. 987 654 321" autocomplete="tel">
+          </div>
+
+          <div class="form-group">
+            <label for="checkout-direccion">Dirección de Entrega <span class="required">*</span></label>
+            <input type="text" id="checkout-direccion" name="direccion" required placeholder="Ej. Jr. Centenario 340, Dpto 401, Barranco, Lima" autocomplete="street-address">
+          </div>
+
+          <div class="form-group">
+            <label for="checkout-notas">Instrucciones o Referencias (Opcional)</label>
+            <textarea id="checkout-notas" name="notas" rows="2" placeholder="Ej. Dejar en recepción / Empacar para regalo..."></textarea>
+          </div>
+
+          <button type="submit" id="checkout-submit-btn" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+            Confirmar Pedido
+          </button>
+        </form>
+      </div>
+
+      <!-- Vista 2: Confirmación Exitosa -->
+      <div id="checkout-success-view" class="checkout-success-view" style="display: none;">
+        <div class="checkout-success-icon" aria-hidden="true">✓</div>
+        <h2>¡Gracias por tu pedido!</h2>
+        <p>Tu orden ha sido registrada correctamente en el taller de Ludier.</p>
+        <div id="order-code-badge" class="order-code-badge">PED-0000</div>
+        <div id="order-success-details" class="order-mini-summary" style="width: 100%; text-align: left; margin-top: 1rem;">
+          <!-- Detalles del pedido -->
+        </div>
+        <p style="font-size: 0.88rem; color: var(--c-muted); max-width: 440px;">
+          Nos comunicaremos a tu número de WhatsApp para confirmar el pago y coordinar el despacho seguro de tus cerámicas.
+        </p>
+        <button id="finish-order-btn" class="btn btn-primary" style="margin-top: 0.5rem;">
+          Volver a la Tienda
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Pie de página -->
+  <footer id="contacto" class="site-footer" role="contentinfo">
+    <div class="footer-container">
+      <div class="footer-brand">
+        <span class="brand-title" style="font-size: 1.8rem;">LUDIER</span>
+        <span class="brand-tagline" style="color: var(--c-clay-light);">CERÁMICA ARTESANAL</span>
+        <p>
+          Taller peruano de cerámica utilitaria y decorativa. Modelado en gres de alta temperatura con esmaltes minerales formulados a mano.
+        </p>
+      </div>
+
+      <div class="footer-col">
+        <h4>El Taller</h4>
+        <ul>
+          <li>Jr. Batalla de Junín 210</li>
+          <li>Barranco, Lima — Perú</li>
+          <li>Mar a Sáb: 10:00 - 19:00</li>
+          <li>Dom: 11:00 - 17:00</li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Atención & Envíos</h4>
+        <ul>
+          <li>WhatsApp: +51 987 654 321</li>
+          <li>hola@ludierceramica.pe</li>
+          <li>Envíos Lima Metropolitana</li>
+          <li>Envíos a todo el Perú</li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h4>Gestión</h4>
+        <ul>
+          <li><a href="/admin">Panel de Administración</a></li>
+          <li><a href="/health">Estado del Sistema (/health)</a></li>
+          <li><a href="/api/productos">Catálogo API JSON</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <span>&copy; 2026 Ludier Cerámica Artesanal. Todos los derechos reservados.</span>
+      <span>Precios expresados en Nuevos Soles (S/). Hecho con barro, fuego y pasión en Perú.</span>
+    </div>
+  </footer>
+
+  <!-- Botón volver arriba -->
+  <button id="scroll-top-btn" type="button" class="scroll-top-btn" aria-label="Volver arriba" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
+
+  <!-- Contenedor de notificaciones flotantes -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts -->
+  <script src="js/svg-catalog.js"></script>
+  <script src="js/store.js"></script>
+</body>
+</html>
