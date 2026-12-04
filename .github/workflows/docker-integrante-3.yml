@@ -32,6 +32,8 @@ jobs:
             http://localhost:3000/health
           curl --fail --silent --show-error http://localhost:3000/ --output /dev/null
           curl --fail --silent --show-error http://localhost:3000/api/productos --output /dev/null
+          curl --fail --silent --show-error http://localhost:3000/api/categorias --output /dev/null
+          curl --fail --silent --show-error http://localhost:3000/api/configuracion --output /dev/null
           docker compose exec -T db sh -c 'psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c "SELECT count(*) FROM productos"'
 
       - name: Mostrar logs si algo falló
