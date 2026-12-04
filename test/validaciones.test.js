@@ -128,8 +128,8 @@ test('errorHandler formatea errores 4xx y 5xx de forma uniforme', () => {
   assert.deepEqual(out400, { statusCode: 400, body: { error: 'Datos incorrectos', codigo: 400 } });
 
   const err500 = new Error('Fallo interno sensible');
-  const out500 = errorHandler(err500, {}, respuesta(), () => {});
-  assert.deepEqual(out500, { statusCode: 500, body: { error: 'Error interno del servidor', codigo: 500 } });
+  const out500 = errorHandler(err500, { path: undefined, method: undefined }, respuesta(), () => {});
+  assert.deepEqual(out500, { statusCode: 500, body: { error: 'Error interno del servidor. Por favor contacta al equipo de soporte.', codigo: 500 } });
 });
 
 test('conErrores reenvía errores asíncronos a next', async () => {
