@@ -5,7 +5,9 @@
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
     "test": "node --test test/app.test.js test/productos.test.js test/categorias.test.js test/validaciones.test.js test/postgres.test.js",
+    "test:watch": "node --test --watch",
     "lint": "eslint .",
     "lint:fix": "eslint . --fix",
     "check": "npm run lint && npm test",
@@ -13,7 +15,21 @@
     "docker:up": "docker compose up -d",
     "docker:down": "docker compose down",
     "docker:logs": "docker compose logs -f app",
-    "docker:check": "docker compose config --quiet"
+    "docker:check": "docker compose config --quiet",
+    "docker:clean": "docker compose down -v && docker system prune -f",
+    "docker:restart": "npm run docker:down && npm run docker:up",
+    "db:init": "docker compose exec -T db psql -U usuario -d ceramica -f /docker-entrypoint-initdb.d/01-init.sql",
+    "k8s:apply": "kubectl apply -f k8s/app.yaml",
+    "k8s:delete": "kubectl delete -f k8s/app.yaml",
+    "k8s:logs": "kubectl logs -l app=ludier -f",
+    "k8s:status": "kubectl get pods,services -l app=ludier",
+    "logs": "pm2 logs ludier --lines 100",
+    "audit:security": "npm audit --production",
+    "audit:fix": "npm audit fix",
+    "clean": "rm -rf node_modules package-lock.json",
+    "reinstall": "npm run clean && npm install",
+    "format:check": "echo 'EditorConfig in use - check .editorconfig'",
+    "info": "node -e \"console.log('Node:', process.version); console.log('npm:', process.env.npm_config_user_agent.split('/')[1].split(' ')[0]);\""
   },
   "engines": {
     "node": ">=20"
