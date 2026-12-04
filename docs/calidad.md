@@ -9,6 +9,9 @@ Garantizar que el servicio REST de EmpresaCeramica cumpla con los criterios mín
 | Nivel | Archivo | Descripción |
 |-------|---------|-------------|
 | Integración | `test/app.test.js` | Pruebas HTTP contra el servidor levantado en puerto dinámico |
+| Integración | `test/categorias.test.js` | Validación de `GET /api/categorias` únicas y ordenadas |
+| Integración y Unitario | `test/validaciones.test.js` | Validación de IDs, tokens vacíos, JSON malformado, estáticos y middlewares |
+| Persistencia | `test/postgres.test.js` | Migración de esquema, paralelismo y persistencia con PostgreSQL 16 |
 | Unitario | `test/productos.test.js` | Validación de integridad del catálogo en memoria |
 
 Las pruebas de `test/categorias.test.js` cubren la consulta de categorías. `test/postgres.test.js` comprueba la migración del esquema anterior, las altas en paralelo y la persistencia de productos y pedidos al reiniciar Express. GitHub Actions ejecuta la prueba con PostgreSQL 16. En local, define `TEST_DATABASE_URL` para ejecutarla con un usuario capaz de crear esquemas de prueba.

@@ -29,4 +29,4 @@ Invoke-RestMethod 'http://localhost:3000/api/pedidos' -Headers @{
 
 Para registrar un pedido, envía un objeto con `cliente` (`nombre`, `telefono`, `direccion` y `notas` como campo opcional) e `items`, una lista de objetos con `productoId` y `cantidad`. El código devuelto tiene el formato `PED-1002`. Los estados válidos son `pendiente`, `en preparación` y `entregado`.
 
-Los errores de validación devuelven HTTP 400, el acceso administrativo sin token válido devuelve 401 y los recursos inexistentes devuelven 404. La comprobación de salud devuelve 503 si PostgreSQL está configurado y dejó de responder.
+Los errores de validación devuelven HTTP 400 (incluyendo identificadores `:id` no enteros o no positivos en `GET`, `PUT` y `DELETE`, así como cuerpos JSON malformados o superiores a `100kb`), el acceso administrativo sin token válido o con `ADMIN_TOKEN` sin configurar devuelve 401 y los recursos inexistentes devuelven 404. La comprobación de salud devuelve 503 si PostgreSQL está configurado y dejó de responder.
