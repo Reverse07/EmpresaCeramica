@@ -3,22 +3,6 @@
 
   const escapar = window.LudierSVGs.escapeXml;
 
-  // Los identificadores de la colección se conservan en memoria y en PostgreSQL.
-  const fotosColeccion = new Map([
-    [1, 'taza-terracota'],
-    [2, 'plato-oliva'],
-    [3, 'macetero-terracota'],
-    [4, 'jarron-arena'],
-    [5, 'cuenco-cobalto'],
-    [6, 'tetera-negra'],
-    [7, 'florero-crema'],
-    [8, 'jarra-salvia'],
-    [9, 'macetero-colgante'],
-    [10, 'sahumador-negro'],
-    [11, 'pocillos-duo'],
-    [12, 'plato-engobe'],
-  ]);
-
   // Clave de almacenamiento local para el carrito
   const CART_STORAGE_KEY = 'ludier_carrito';
 
@@ -44,6 +28,8 @@
     mobileNavToggle: document.getElementById('mobile-nav-toggle'),
     cartToggleBtn: document.getElementById('cart-toggle-btn'),
     cartCounter: document.getElementById('cart-counter'),
+    cartDrawerCount: document.getElementById('cart-drawer-count'),
+    cartClearBtn: document.getElementById('cart-clear-btn'),
     cartDrawerOverlay: document.getElementById('cart-drawer-overlay'),
     cartDrawer: document.getElementById('cart-drawer'),
     cartCloseBtn: document.getElementById('cart-close-btn'),
@@ -51,6 +37,7 @@
     cartSubtotal: document.getElementById('cart-subtotal'),
     cartTotal: document.getElementById('cart-total'),
     cartCheckoutBtn: document.getElementById('cart-checkout-btn'),
+    scrollTopBtn: document.getElementById('scroll-top-btn'),
     productModalOverlay: document.getElementById('product-modal-overlay'),
     productModalCard: document.getElementById('product-modal-card'),
     productModalClose: document.getElementById('product-modal-close'),
@@ -72,23 +59,22 @@
     return 'S/ ' + Number(monto).toFixed(2);
   }
 
-  function renderizarImagen(producto, esDetalle = false) {
-    const foto = fotosColeccion.get(producto.id);
-    if (!foto) {
-      return window.LudierSVGs.obtenerSvgCeramica(producto.tipoSvg, producto.colorEsmalte, producto.nombre);
-    }
-
-    const alt = esDetalle ? escapar(producto.nombre) : '';
-    const carga = esDetalle ? 'eager' : 'lazy';
-    return `<img class="product-photo" src="/images/productos/${foto}.webp" alt="${alt}" width="768" height="768" loading="${carga}" decoding="async">`;
-  }
-
   // Notificaciones flotantes
   function mostrarToast(mensaje, tipo) {
     if (!elements.toastContainer) return;
     const toast = document.createElement('div');
     toast.className = 'toast' + (tipo ? ' toast-' + tipo : '');
-    toast.textContent = mensaje;
+    const icono = tipo === 'success'
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>'
+      : tipo === 'error'
+        ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>'
+        : '';
+    if (icono) {
+      toast.innerHTML = icono;
+    }
+    const texto = document.createElement('span');
+    texto.textContent = mensaje;
+    toast.appendChild(texto);
     elements.toastContainer.appendChild(toast);
 
     setTimeout(function () {
@@ -201,6 +187,14 @@
       elements.cartCounter.textContent = totalItems;
     }
 
+    if (elements.cartDrawerCount) {
+      elements.cartDrawerCount.textContent = totalItems;
+    }
+
+    if (elements.cartClearBtn) {
+      elements.cartClearBtn.hidden = state.carrito.length === 0;
+    }
+
     if (elements.cartSubtotal) {
       elements.cartSubtotal.textContent = formatoSoles(totalDinero);
     }
@@ -233,11 +227,14 @@
 
     let html = '';
     state.carrito.forEach(function (item) {
+      const svgThumb = window.LudierSVGs
+        ? window.LudierSVGs.obtenerSvgCeramica(item.tipoSvg, item.colorEsmalte, item.nombre)
+        : '';
       const subtotalItem = item.precio * item.cantidad;
 
       html += [
         '<div class="cart-item">',
-        '  <div class="cart-item-thumb">' + renderizarImagen(item) + '</div>',
+        '  <div class="cart-item-thumb">' + svgThumb + '</div>',
         '  <div class="cart-item-info">',
         '    <h4 class="cart-item-title">' + escapar(item.nombre) + '</h4>',
         '    <div class="cart-item-price">' + formatoSoles(item.precio) + ' c/u</div>',
@@ -323,7 +320,7 @@
 
     const productosFiltrados = state.productos.filter(function (prod) {
       const cumpleCategoria = categoria === 'todas' || prod.categoria.toLowerCase() === categoria;
-      const textoCompleto = normalizar([prod.nombre, prod.descripcion, prod.categoria].join(' '));
+      const textoCompleto = normalizar([prod.nombre, prod.descripcion, prod.categoria, prod.acabado || ''].join(' '));
       const cumpleTexto = !filtroTexto || textoCompleto.includes(filtroTexto);
       return cumpleCategoria && cumpleTexto;
     });
@@ -367,16 +364,27 @@
     }
 
     let html = '';
+    const colorHexRegex = /^#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})$/i;
     productosFiltrados.forEach(function (prod) {
+      const svgIlustracion = window.LudierSVGs
+        ? window.LudierSVGs.obtenerSvgCeramica(prod.tipoSvg, prod.colorEsmalte, prod.nombre)
+        : '';
+      const colorMuestra = colorHexRegex.test(prod.colorEsmalte) ? prod.colorEsmalte : '#c4704f';
+      const etiquetaAcabado = prod.acabado || 'Esmalte artesanal';
+
       html += [
         '<article class="product-card" data-category="' + escapar(normalizar(prod.categoria)) + '" data-id="' + escapar(prod.id) + '">',
         '  <div class="product-visual-wrap" data-action="view-detail" data-id="' + escapar(prod.id) + '" title="Ver detalle de ' + escapar(prod.nombre) + '">',
         '    <span class="card-category-badge">' + escapar(prod.categoria) + '</span>',
-        '    ' + renderizarImagen(prod),
+        '    ' + svgIlustracion,
         '  </div>',
         '  <div class="product-info">',
         '    <h3 class="product-title" data-action="view-detail" data-id="' + escapar(prod.id) + '">' + escapar(prod.nombre) + '</h3>',
         '    <p class="product-dimensions">' + escapar(prod.dimensiones || 'Pieza artesanal modelada a mano') + '</p>',
+        '    <div class="product-glaze" title="Acabado: ' + escapar(etiquetaAcabado) + '">',
+        '      <span class="product-glaze-dot" style="background-color: ' + escapar(colorMuestra) + ';" aria-hidden="true"></span>',
+        '      <span class="product-glaze-label">' + escapar(etiquetaAcabado) + '</span>',
+        '    </div>',
         '    <div class="product-price-row">',
         '      <div class="product-price"><span class="currency">S/</span>' + Number(prod.precio).toFixed(2) + '</div>',
         '      <div class="card-actions">',
@@ -412,10 +420,15 @@
 
     state.productoSeleccionado = prod;
 
+    const svgDetalle = window.LudierSVGs
+      ? window.LudierSVGs.obtenerSvgCeramica(prod.tipoSvg, prod.colorEsmalte, prod.nombre)
+      : '';
+
     const contenidoModal = [
       '<div class="modal-product-layout">',
       '  <div class="modal-product-visual">',
-      '    ' + renderizarImagen(prod, true),
+      '    ' + svgDetalle,
+      '    <span style="font-size: 0.8rem; color: var(--c-muted); margin-top: 1rem;">Ilustración vectorial original de la pieza</span>',
       '  </div>',
       '  <div class="modal-product-details">',
       '    <span class="modal-product-category">' + escapar(prod.categoria) + '</span>',
@@ -550,20 +563,32 @@
 
     if (!elements.checkoutForm) return;
 
-    const nombre = (document.getElementById('checkout-nombre') || {}).value || '';
-    const telefono = (document.getElementById('checkout-telefono') || {}).value || '';
-    const direccion = (document.getElementById('checkout-direccion') || {}).value || '';
-    const notas = (document.getElementById('checkout-notas') || {}).value || '';
+    const inputNombre = document.getElementById('checkout-nombre');
+    const inputTelefono = document.getElementById('checkout-telefono');
+    const inputDireccion = document.getElementById('checkout-direccion');
+    const inputNotas = document.getElementById('checkout-notas');
+
+    [inputNombre, inputTelefono, inputDireccion].forEach(function (el) {
+      if (el) el.classList.remove('input-error');
+    });
+
+    const nombre = (inputNombre || {}).value || '';
+    const telefono = (inputTelefono || {}).value || '';
+    const direccion = (inputDireccion || {}).value || '';
+    const notas = (inputNotas || {}).value || '';
 
     if (!nombre.trim() || nombre.trim().length < 2) {
+      if (inputNombre) { inputNombre.classList.add('input-error'); inputNombre.focus(); }
       mostrarToast('Por favor ingresa tu nombre completo', 'error');
       return;
     }
     if (!telefono.trim() || telefono.trim().length < 6) {
+      if (inputTelefono) { inputTelefono.classList.add('input-error'); inputTelefono.focus(); }
       mostrarToast('Por favor ingresa un teléfono o WhatsApp de contacto válido', 'error');
       return;
     }
     if (!direccion.trim() || direccion.trim().length < 5) {
+      if (inputDireccion) { inputDireccion.classList.add('input-error'); inputDireccion.focus(); }
       mostrarToast('Por favor ingresa tu dirección completa de entrega', 'error');
       return;
     }
@@ -715,11 +740,27 @@
     if (elements.cartToggleBtn) {
       elements.cartToggleBtn.addEventListener('click', abrirCarrito);
     }
+    if (elements.cartClearBtn) {
+      elements.cartClearBtn.addEventListener('click', function () {
+        vaciarCarrito();
+        mostrarToast('Carrito vaciado');
+      });
+    }
     if (elements.cartCloseBtn) {
       elements.cartCloseBtn.addEventListener('click', cerrarCarrito);
     }
     if (elements.cartDrawerOverlay) {
       elements.cartDrawerOverlay.addEventListener('click', cerrarCarrito);
+    }
+
+    // Botón volver arriba
+    if (elements.scrollTopBtn) {
+      window.addEventListener('scroll', function () {
+        elements.scrollTopBtn.hidden = window.scrollY < 420;
+      }, { passive: true });
+      elements.scrollTopBtn.addEventListener('click', function () {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
     }
 
     // Checkout

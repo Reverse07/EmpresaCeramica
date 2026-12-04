@@ -196,6 +196,10 @@
               <p>Curvas suaves modeladas con ritmo y tacto en torno de alfarero tradicional.</p>
             </div>
             <div class="pillar-card">
+              <h4>El Esmalte</h4>
+              <p>Pigmentos minerales formulados en taller, sin plomo y aptos para uso diario.</p>
+            </div>
+            <div class="pillar-card">
               <h4>El Fuego</h4>
               <p>Quema a 1240 °C para conferir máxima resistencia e impermeabilidad al gres.</p>
             </div>
@@ -220,8 +224,14 @@
   <div id="cart-drawer-overlay" class="cart-drawer-overlay" aria-hidden="true"></div>
   <aside id="cart-drawer" class="cart-drawer" role="dialog" aria-modal="true" aria-label="Carrito de compras">
     <div class="cart-header">
-      <h2>Tu Carrito</h2>
-      <button id="cart-close-btn" class="modal-close-btn" style="position: static;" aria-label="Cerrar carrito">&times;</button>
+      <div class="cart-header-title-group">
+        <h2>Tu Carrito</h2>
+        <span id="cart-drawer-count" class="cart-drawer-count">0</span>
+      </div>
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <button id="cart-clear-btn" type="button" class="cart-clear-btn" hidden>Vaciar</button>
+        <button id="cart-close-btn" class="modal-close-btn" style="position: static;" aria-label="Cerrar carrito">&times;</button>
+      </div>
     </div>
 
     <div id="cart-items-list" class="cart-items-list" aria-live="polite">
@@ -356,6 +366,13 @@
       <span>Precios expresados en Nuevos Soles (S/). Hecho con barro, fuego y pasión en Perú.</span>
     </div>
   </footer>
+
+  <!-- Botón volver arriba -->
+  <button id="scroll-top-btn" type="button" class="scroll-top-btn" aria-label="Volver arriba" hidden>
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polyline points="18 15 12 9 6 15"></polyline>
+    </svg>
+  </button>
 
   <!-- Contenedor de notificaciones flotantes -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>

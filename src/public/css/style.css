@@ -742,7 +742,36 @@ img, svg {
 .product-dimensions {
   font-size: 0.8rem;
   color: var(--c-muted);
-  margin-bottom: 0.75rem;
+  margin-bottom: 0.55rem;
+}
+
+.product-glaze {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.78rem;
+  color: var(--c-charcoal);
+  background-color: var(--c-cream);
+  border: 1px solid var(--c-border-light);
+  border-radius: var(--radius-full);
+  padding: 0.22rem 0.6rem;
+  margin-bottom: 0.85rem;
+  width: fit-content;
+  max-width: 100%;
+}
+
+.product-glaze-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1px solid rgba(36, 32, 28, 0.2);
+  flex-shrink: 0;
+}
+
+.product-glaze-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .product-price-row {
@@ -1014,6 +1043,36 @@ img, svg {
   justify-content: space-between;
 }
 
+.cart-header-title-group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.cart-drawer-count {
+  background-color: var(--c-sand);
+  color: var(--c-clay-dark);
+  border: 1px solid var(--c-border);
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-full);
+}
+
+.cart-clear-btn {
+  font-size: 0.8rem;
+  color: var(--c-muted);
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--c-border);
+}
+
+.cart-clear-btn:hover {
+  color: var(--c-error-text);
+  border-color: #fca5a5;
+  background-color: var(--c-error-bg);
+}
+
 .cart-header h2 {
   font-size: 1.6rem;
 }
@@ -1187,6 +1246,12 @@ img, svg {
   outline: none;
 }
 
+.form-group input.input-error,
+.form-group textarea.input-error {
+  border-color: var(--c-error-text);
+  background-color: var(--c-error-bg);
+}
+
 .form-group textarea {
   resize: vertical;
   min-height: 70px;
@@ -1271,8 +1336,8 @@ img, svg {
 
 .story-pillars {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5rem;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
 }
 
 .pillar-card {
@@ -1351,6 +1416,33 @@ img, svg {
   gap: 1rem;
   font-size: 0.82rem;
   color: #9c9288;
+}
+
+/* Botón flotante para volver arriba */
+.scroll-top-btn {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  z-index: 45;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--c-dark);
+  color: var(--c-white);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: var(--shadow-md);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.scroll-top-btn[hidden] {
+  display: none;
+}
+
+.scroll-top-btn:hover {
+  background-color: var(--c-clay);
+  transform: translateY(-2px);
 }
 
 /* Notificaciones Toast */
