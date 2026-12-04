@@ -72,6 +72,11 @@
     toastContainer: document.getElementById('toast-container'),
   };
 
+  const tieneAcabados = [
+    elements.finishSection, elements.finishOptions, elements.finishVisual,
+    elements.finishName, elements.finishDescription, elements.finishDetail,
+  ].every(Boolean);
+
   // Formateador de moneda en Soles
   function formatoSoles(monto) {
     return 'S/ ' + Number(monto).toFixed(2);
@@ -303,6 +308,8 @@
   }
 
   function inicializarAcabados() {
+    if (!tieneAcabados) return;
+
     const ids = new Set(state.productos.map((producto) => producto.id));
     const opciones = [...elements.finishOptions.querySelectorAll('button')];
     for (const opcion of opciones) {
@@ -641,13 +648,15 @@
   // Inicialización de escuchadores de eventos
   function inicializarEventos() {
     elements.catalogSort.addEventListener('change', renderizarCatalogo);
-    elements.finishOptions.addEventListener('click', function (e) {
-      const opcion = e.target.closest('button[data-finish-id]');
-      if (opcion && opcion.getAttribute('aria-pressed') !== 'true') seleccionarAcabado(opcion);
-    });
-    elements.finishDetail.addEventListener('click', function () {
-      abrirDetalleProducto(Number(elements.finishDetail.dataset.productId));
-    });
+    if (tieneAcabados) {
+      elements.finishOptions.addEventListener('click', function (e) {
+        const opcion = e.target.closest('button[data-finish-id]');
+        if (opcion && opcion.getAttribute('aria-pressed') !== 'true') seleccionarAcabado(opcion);
+      });
+      elements.finishDetail.addEventListener('click', function () {
+        abrirDetalleProducto(Number(elements.finishDetail.dataset.productId));
+      });
+    }
 
     // Filtro por buscador
     if (elements.searchInput) {

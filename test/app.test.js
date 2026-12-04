@@ -371,12 +371,12 @@ test('GET / sirve la tienda pública en HTML', async () => {
   const contentType = res.headers.get('content-type') || '';
   assert.ok(contentType.includes('text/html'), 'Debe responder con text/html');
   const html = await res.text();
-  for (const archivo of ['portada-ludier.webp', 'portada-ludier-movil.webp']) {
-    assert.ok(html.includes(`images/${archivo}`));
-    const portada = await fetch(`${base}/images/${archivo}`);
-    assert.equal(portada.status, 200);
-    assert.equal(portada.headers.get('content-type'), 'image/webp');
-    await portada.arrayBuffer();
+  assert.ok(html.includes('images/coleccion-ludier.webp'));
+  for (const archivo of ['coleccion-ludier.webp', 'productos/taza-terracota.webp']) {
+    const imagen = await fetch(`${base}/images/${archivo}`);
+    assert.equal(imagen.status, 200);
+    assert.equal(imagen.headers.get('content-type'), 'image/webp');
+    await imagen.arrayBuffer();
   }
 });
 
