@@ -370,10 +370,14 @@ test('GET / sirve la tienda pública en HTML', async () => {
   assert.equal(res.status, 200);
   const contentType = res.headers.get('content-type') || '';
   assert.ok(contentType.includes('text/html'), 'Debe responder con text/html');
-  const portada = await fetch(`${base}/images/coleccion-ludier.webp`);
-  assert.equal(portada.status, 200);
-  assert.equal(portada.headers.get('content-type'), 'image/webp');
-  await portada.arrayBuffer();
+  const html = await res.text();
+  for (const archivo of ['portada-ludier.webp', 'portada-ludier-movil.webp']) {
+    assert.ok(html.includes(`images/${archivo}`));
+    const portada = await fetch(`${base}/images/${archivo}`);
+    assert.equal(portada.status, 200);
+    assert.equal(portada.headers.get('content-type'), 'image/webp');
+    await portada.arrayBuffer();
+  }
 });
 
 test('GET /admin sirve el panel de administración en HTML', async () => {
