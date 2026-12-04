@@ -143,3 +143,41 @@ test('conErrores reenvía errores asíncronos a next', async () => {
   });
   assert.equal(capturado, fallo);
 });
+
+test('POST /api/productos rechaza precio negativo o cero con 400', async () => {
+  for (const precio of [0, -1, -99.99]) {
+    const res = await fetch(`${base}/api/productos`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-token': ADMIN_TOKEN,
+      },
+      body: JSON.stringify({
+        nombre: 'Pieza Test',
+        categoria: 'decoración',
+        precio,
+        stock: 5,
+      }),
+    });
+    assert.ok(res.status === 400 || res.status === 422, `precio=${precio} debe retornar 400 o 422`);
+  }
+});
+
+test('POST /api/productos rechaza nombre vacío o solo espacios con 400', async () => {
+  for (const nombre of ['', '   ']) {
+    const res = await fetch(`${base}/api/productos`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-token': ADMIN_TOKEN,
+      },
+      body: JSON.stringify({
+        nombre,
+        categoria: 'vajilla',
+        precio: 50,
+        stock: 3,
+      }),
+    });
+    assert.ok(res.status === 400 || res.status === 422, `nombre="${nombre}" debe retornar 400 o 422`);
+  }
+});
